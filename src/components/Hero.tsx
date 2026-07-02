@@ -219,7 +219,10 @@ export default function Hero() {
             JAISON PRADEEP
           </motion.h2>
 
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-white leading-[0.95] font-display mb-6">
+          <h1 
+            className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight text-white leading-[0.95] font-display mb-6"
+            style={{ filter: "drop-shadow(0px 10px 20px rgba(0,0,0,0.9)) drop-shadow(0px 3px 6px rgba(0,0,0,1))" }}
+          >
             {titleWords.map((word, i) => (
               <span key={i} className="inline-block overflow-hidden mr-3 pb-1">
                 <motion.span

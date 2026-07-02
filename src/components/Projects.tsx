@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -30,7 +30,7 @@ const PROJECTS: Project[] = [
     category: "AI Infrastructure Monitoring Platform",
     description:
       "A real-time AI infrastructure monitoring dashboard built for high-performance analytics. It visualizes system health, predictive insights, neural network activity, and streaming metrics with optimized rendering, delivering responsive performance and scalable architecture for modern AI workloads.",
-    tech: ["React.js", "HTML5", "CSS3", "JavaScript", "Responsive Web Design","Node.js", "Express.js","Python","MongoDB Atlas","WebSockets (Socket.IO)","USGS Earthquake API","Open-Meteo API","NASA EONET API", "Scikit-learn", "XGBoost", "Random Forest", "Support Vector Machine (SVM)","NumPy", "Pandas"],
+    tech: ["React.js", "HTML5", "CSS3", "JavaScript", "Responsive Web Design", "Node.js", "Express.js", "Python", "MongoDB Atlas", "WebSockets (Socket.IO)", "USGS Earthquake API", "Open-Meteo API", "NASA EONET API", "Scikit-learn", "XGBoost", "Random Forest", "Support Vector Machine (SVM)", "NumPy", "Pandas"],
     image: "/images/resilience_net.png",
     github: "https://github.com/jaisonpradeep/ResilienceNet",
     demo: "https://resilience-net.vercel.app/",
@@ -41,22 +41,33 @@ const PROJECTS: Project[] = [
     category: "Web Development",
     description:
       "Jasmine's Crotchet is a modern full-stack e-commerce platform built for showcasing and selling handmade crochet products. The application provides customers with a seamless shopping experience, featuring product browsing, category-based filtering, detailed product pages, secure user authentication, shopping cart management, and a streamlined checkout process. An intuitive admin dashboard enables efficient product, inventory, and order management. Designed with a responsive, user-friendly interface and optimized performance, the platform demonstrates end-to-end full-stack development, secure RESTful APIs, database management, and scalable deployment practices.",
-    tech: ["React.js","TypeScript","Vite","Tailwind CSS","React Router DOM","Node.js","Express.js","MongoDB Atlas", "Stripe Payment Gateway","JWT Authentication","Responsive Web Design", "RESTful APIs"],
-    image: "/images/jasmines_crochet.png",
+    tech: ["React.js", "TypeScript", "Vite", "Tailwind CSS", "React Router DOM", "Node.js", "Express.js", "MongoDB Atlas", "Stripe Payment Gateway", "JWT Authentication", "Responsive Web Design", "RESTful APIs"],
+    image: "/images/crochet.mp4",
     github: "https://github.com/jaisonpradeep",
     demo: "#",
     accent: "#f59e0b",
   },
   {
-    title: "Portfolio V1 Platform",
-    category: "Web & UX Design",
+    title: "ATS Resume Analyzer",
+    category: "MERN Stack AI Application",
     description:
-      "Portfolio-V2 is a modern, high-performance developer portfolio website designed to showcase projects, technical skills, certifications, and professional experience through immersive animations and interactive UI. Built with a strong focus on responsive design, accessibility, and performance, the portfolio features smooth scrolling, scroll-triggered animations, dynamic project showcases, and seamless navigation. It serves as a personal brand platform where visitors can explore projects, download resumes, and connect through integrated contact forms and social media links.",
-    tech: ["HTML5", "CSS3", "JavaScript", "GSAP ScrollTrigger", "Lenis (Smooth Scrolling)","SMTP"],
+      "ATS Resume Analyzer is an AI-powered tool that evaluates your resume for Applicant Tracking System (ATS) compatibility. It analyzes formatting, keywords, skills, readability, and overall structure, providing actionable suggestions to improve your resume's chances of passing ATS screenings and attracting recruiters.",
+    tech: ["HTML5", "CSS3", "JavaScript", "GSAP ScrollTrigger", "Lenis (Smooth Scrolling)", "SMTP"],
     image: "/images/portfolio_v1.png",
     github: "https://github.com/jaisonpradeep",
-    demo: "#",
+    demo: "ats-resume-analyzer-eight-blond.vercel.app",
     accent: "#10b981",
+  },
+  {
+    title: "ResumeForge-AI",
+    category: "Full-Stack AI Application",
+    description:
+      "ResumeForge AI is a full-stack AI resume builder designed to simplify resume creation. Users can input their professional details, choose from modern templates, receive AI-generated content suggestions, optimize resumes for ATS compatibility, and export them in PDF or DOCX formats for job applications.",
+    tech: ["React.js", "TypeScript", "Tailwind CSS", "Vite", "PostgreSQL (Neon)", "Prisma ORM", "PDFKit / jsPDF", "Node.js", "Vercel", "Render", "GitHub"],
+    image: "/images/resumeforge.mp4",
+    github: "https://github.com/jaisonpradeep",
+    demo: "https://resumeforge-ai-lime.vercel.app/",
+    accent: "#ec4899",
   },
 ];
 
@@ -170,9 +181,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className={`flex flex-col justify-center px-10 py-14 md:px-14 md:py-16 z-10 relative ${
-              isEven ? "lg:order-1" : "lg:order-2"
-            }`}
+            className={`flex flex-col justify-center px-10 py-14 md:px-14 md:py-16 z-10 relative ${isEven ? "lg:order-1" : "lg:order-2"
+              }`}
           >
             {/* Index + category */}
             <motion.div variants={itemVariants} className="flex items-center gap-3 mb-6">
@@ -265,18 +275,29 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-            className={`relative overflow-hidden min-h-[380px] lg:min-h-0 ${
-              isEven ? "lg:order-2 rounded-r-[40px]" : "lg:order-1 rounded-l-[40px]"
-            }`}
+            className={`relative overflow-hidden min-h-[380px] lg:min-h-0 ${isEven ? "lg:order-2 rounded-r-[40px]" : "lg:order-1 rounded-l-[40px]"
+              }`}
           >
-            {/* Lenis-synced parallax image */}
+            {/* Lenis-synced parallax image/video */}
             <div className="absolute inset-0 w-full h-[130%] -top-[15%]">
-              <motion.img
-                style={{ y: imgY }}
-                src={project.image}
-                alt={project.title}
-                className="w-full h-full object-cover will-change-transform"
-              />
+              {project.image.endsWith('.mp4') || project.image.endsWith('.webm') ? (
+                <motion.video
+                  style={{ y: imgY }}
+                  src={project.image}
+                  className="w-full h-full object-cover will-change-transform"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                />
+              ) : (
+                <motion.img
+                  style={{ y: imgY }}
+                  src={project.image}
+                  alt={project.title}
+                  className="w-full h-full object-cover will-change-transform"
+                />
+              )}
             </div>
 
             {/* Tint overlay */}
@@ -323,6 +344,10 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 /* ─── Section ───────────────────────────────────────────────────────────────── */
 
 export default function Projects() {
+  const [showAll, setShowAll] = useState(false);
+
+  const displayedProjects = showAll ? PROJECTS : PROJECTS.slice(0, 3);
+
   return (
     <section
       id="projects"
@@ -398,10 +423,25 @@ export default function Projects() {
 
         {/* ── Cards ──────────────────────────────────────────────────────── */}
         <div className="flex flex-col gap-10 md:gap-14">
-          {PROJECTS.map((proj, idx) => (
+          {displayedProjects.map((proj, idx) => (
             <ProjectCard key={proj.title} project={proj} index={idx} />
           ))}
         </div>
+
+        {/* ── Explore Button ──────────────────────────────────────────────── */}
+        {PROJECTS.length > 3 && (
+          <div className="mt-24 flex justify-center">
+            <Magnetic strength={0.2} range={30}>
+              <button
+                onClick={() => setShowAll(!showAll)}
+                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-bold text-sm tracking-wide overflow-hidden transition-transform hover:scale-105 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.3)] cursor-none"
+              >
+                <span className="relative z-10">{showAll ? "Show Less" : "Explore More Projects"}</span>
+                <div className="absolute inset-0 bg-indigo-600 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-300 ease-in-out z-0" />
+              </button>
+            </Magnetic>
+          </div>
+        )}
       </div>
     </section>
   );
