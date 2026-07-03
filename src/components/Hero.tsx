@@ -19,9 +19,9 @@ export default function Hero() {
 
   const handleAudioToggle = () => {
     if (videoRef.current) {
-      const newMutedState = !isMuted;
-      setIsMuted(newMutedState);
+      const newMutedState = !videoRef.current.muted;
       videoRef.current.muted = newMutedState;
+      setIsMuted(newMutedState);
     }
   };
 
@@ -54,9 +54,10 @@ export default function Hero() {
       <video
         ref={videoRef}
         autoPlay
-        muted={isMuted}
+        muted={true}
         loop
         playsInline
+        preload="metadata"
         className="absolute inset-0 w-full h-full object-cover"
         style={{ zIndex: 0 }}
       >
