@@ -70,7 +70,7 @@ export default function RootLayout({
       lang="en"
       className={`${outfit.variable} ${spaceGrotesk.variable} ${barlowCondensed.variable} ${playfairDisplay.variable}`}
     >
-      <body className="font-sans antialiased text-slate-900 bg-white min-h-screen">
+      <body className="font-sans antialiased text-slate-900 bg-white min-h-screen" suppressHydrationWarning>
         {/* Unified Smooth Scrolling Context Wrapper */}
         <SmoothScrollProvider>
           {/* Custom Trail Cursor */}

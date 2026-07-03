@@ -175,10 +175,10 @@ export default function Header() {
                 Available for remote projects
               </span>
               <a
-                href="mailto:jaisonp118@gmail.com"
+                href="mailto:jaisonpradeep292002@gmail.com"
                 className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-0.5 hover:border-slate-800 transition-colors"
               >
-                jaisonp118@gmail.com
+                jaisonpradeep292002@gmail.com
               </a>
             </div>
           </motion.div>
