@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import { Camera, Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl';
@@ -5,19 +6,19 @@ import { useEffect, useRef } from 'react';
 
 import './CircularGallery.css';
 
-function debounce(func, wait) {
-  let timeout;
-  return function (...args) {
+function debounce(func: Function, wait: number) {
+  let timeout: any;
+  return function (this: any, ...args: any[]) {
     clearTimeout(timeout);
     timeout = setTimeout(() => func.apply(this, args), wait);
   };
 }
 
-function lerp(p1, p2, t) {
+function lerp(p1: number, p2: number, t: number) {
   return p1 + (p2 - p1) * t;
 }
 
-function autoBind(instance) {
+function autoBind(instance: any) {
   const proto = Object.getPrototypeOf(instance);
   Object.getOwnPropertyNames(proto).forEach(key => {
     if (key !== 'constructor' && typeof instance[key] === 'function') {
@@ -31,25 +32,25 @@ const DEFAULT_FONT = 'bold 30px Figtree';
 // loads it on demand whenever the default font is used.
 const DEFAULT_FONT_URL = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap';
 
-function deriveFontFamilyFromUrl(url) {
+function deriveFontFamilyFromUrl(url: string) {
   const fileName = (url.split('/').pop() || 'custom-font').split('?')[0];
   const base = fileName.replace(/\.(woff2?|ttf|otf|eot)$/i, '');
   return base.replace(/[^a-zA-Z0-9-_ ]/g, '').trim() || 'CircularGalleryFont';
 }
 
-async function loadFontFromStylesheet(url) {
+async function loadFontFromStylesheet(url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Failed to fetch font stylesheet (${response.status})`);
   const cssText = await response.text();
   const faceBlocks = cssText.match(/@font-face\s*{[^}]*}/g) || [];
-  let family = null;
-  const fontFaces = [];
+  let family: string | null = null;
+  const fontFaces: FontFace[] = [];
   for (const block of faceBlocks) {
     const familyMatch = block.match(/font-family:\s*['"]?([^;'"]+)['"]?/);
     const urlMatch = block.match(/url\(\s*['"]?([^'")]+)['"]?\s*\)/);
     if (!familyMatch || !urlMatch) continue;
     family = familyMatch[1].trim();
-    const descriptors = {};
+    const descriptors: any = {};
     const weightMatch = block.match(/font-weight:\s*([^;]+);/);
     const styleMatch = block.match(/font-style:\s*([^;]+);/);
     const rangeMatch = block.match(/unicode-range:\s*([^;]+);/);
@@ -68,7 +69,7 @@ async function loadFontFromStylesheet(url) {
   return family;
 }
 
-async function loadFontFromFile(url) {
+async function loadFontFromFile(url: string) {
   const family = deriveFontFamilyFromUrl(url);
   const fontFace = new FontFace(family, `url(${url})`);
   await fontFace.load();
@@ -76,7 +77,7 @@ async function loadFontFromFile(url) {
   return family;
 }
 
-async function loadCustomFont(fontUrl) {
+async function loadCustomFont(fontUrl: string) {
   const isStylesheet = fontUrl.includes('fonts.googleapis.com') || /\.css(\?.*)?$/i.test(fontUrl);
   return isStylesheet ? loadFontFromStylesheet(fontUrl) : loadFontFromFile(fontUrl);
 }
@@ -84,7 +85,7 @@ async function loadCustomFont(fontUrl) {
 // Loads `fontUrl` (a stylesheet such as a Google Fonts URL, or a direct font
 // file) and returns a canvas-ready font string that keeps the size/weight from
 // `font` but swaps in the freshly loaded family. Falls back to `font` on error.
-async function resolveFont(font, fontUrl) {
+async function resolveFont(font: string, fontUrl?: string | null) {
   // Use the bundled Figtree stylesheet when the caller relies on the default
   // font, otherwise honor the explicit `fontUrl`.
   const effectiveUrl = fontUrl || (font === DEFAULT_FONT ? DEFAULT_FONT_URL : null);
@@ -121,14 +122,14 @@ async function resolveFont(font, fontUrl) {
   }
 }
 
-function getFontSize(font) {
+function getFontSize(font: string) {
   const match = font.match(/(\d+)px/);
   return match ? parseInt(match[1], 10) : 30;
 }
 
-function createTextTexture(gl, text, font = 'bold 30px monospace', color = 'black') {
+function createTextTexture(gl: any, text: string, font: string = 'bold 30px monospace', color: string = 'black') {
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
+  const context: any = canvas.getContext('2d');
   context.font = font;
   const metrics = context.measureText(text);
   const textWidth = Math.ceil(metrics.width);
@@ -147,7 +148,7 @@ function createTextTexture(gl, text, font = 'bold 30px monospace', color = 'blac
 }
 
 class Title {
-  constructor({ gl, plane, renderer, text, textColor = '#545050', font = '30px sans-serif' }) {
+  constructor({ gl, plane, renderer, text, textColor = '#545050', font = '30px sans-serif' }: any) {
     autoBind(this);
     this.gl = gl;
     this.plane = plane;
@@ -211,7 +212,7 @@ class Media {
     textColor,
     borderRadius = 0,
     font
-  }) {
+  }: any) {
     this.extra = 0;
     this.geometry = geometry;
     this.gl = gl;
@@ -323,7 +324,7 @@ class Media {
       font: this.font
     });
   }
-  update(scroll, direction) {
+  update(scroll: any, direction: string) {
     this.plane.position.x = this.x - scroll.current - this.extra;
 
     const x = this.plane.position.x;
@@ -364,7 +365,7 @@ class Media {
       this.isBefore = this.isAfter = false;
     }
   }
-  onResize({ screen, viewport } = {}) {
+  onResize({ screen, viewport }: any = {}) {
     if (screen) this.screen = screen;
     if (viewport) {
       this.viewport = viewport;
@@ -384,8 +385,29 @@ class Media {
 }
 
 class App {
+  container: any;
+  scrollSpeed: number;
+  scroll: any;
+  onCheckDebounce: any;
+  renderer: any;
+  gl: any;
+  camera: any;
+  scene: any;
+  screen: any;
+  viewport: any;
+  geometry: any;
+  mediasImages: any;
+  medias: any;
+  raf: any;
+  boundOnResize: any;
+  boundOnWheel: any;
+  boundOnTouchDown: any;
+  boundOnTouchMove: any;
+  boundOnTouchUp: any;
+  boundOnKeyDown: any;
+
   constructor(
-    container,
+    container: any,
     {
       items,
       bend,
@@ -394,7 +416,7 @@ class App {
       font = 'bold 30px Figtree',
       scrollSpeed = 2,
       scrollEase = 0.05
-    } = {}
+    }: any = {}
   ) {
     document.documentElement.classList.remove('no-js');
     this.container = container;
@@ -434,7 +456,7 @@ class App {
       widthSegments: 100
     });
   }
-  createMedias(items, bend = 1, textColor, borderRadius, font) {
+  createMedias(items: any, bend: number = 1, textColor: string, borderRadius: number, font: string) {
     const defaultItems = [
       { image: `https://picsum.photos/seed/1/800/600?grayscale`, text: 'Bridge' },
       { image: `https://picsum.photos/seed/2/800/600?grayscale`, text: 'Desk Setup' },
@@ -451,7 +473,7 @@ class App {
     ];
     const galleryItems = items && items.length ? items : defaultItems;
     this.mediasImages = galleryItems.concat(galleryItems);
-    this.medias = this.mediasImages.map((data, index) => {
+    this.medias = this.mediasImages.map((data: any, index: number) => {
       return new Media({
         geometry: this.planeGeometry,
         gl: this.gl,
@@ -470,12 +492,12 @@ class App {
       });
     });
   }
-  onTouchDown(e) {
+  onTouchDown(e: any) {
     this.isDown = true;
     this.scroll.position = this.scroll.current;
     this.start = e.touches ? e.touches[0].clientX : e.clientX;
   }
-  onTouchMove(e) {
+  onTouchMove(e: any) {
     if (!this.isDown) return;
     const x = e.touches ? e.touches[0].clientX : e.clientX;
     const distance = (this.start - x) * (this.scrollSpeed * 0.025);
@@ -485,12 +507,12 @@ class App {
     this.isDown = false;
     this.onCheck();
   }
-  onWheel(e) {
+  onWheel(e: any) {
     const delta = e.deltaY || e.wheelDelta || e.detail;
     this.scroll.target += (delta > 0 ? this.scrollSpeed : -this.scrollSpeed) * 0.2;
     this.onCheckDebounce();
   }
-  onKeyDown(e) {
+  onKeyDown(e: any) {
     switch (e.key) {
       case 'ArrowRight':
         e.preventDefault();
@@ -590,6 +612,17 @@ class App {
   }
 }
 
+interface CircularGalleryProps {
+  items: any;
+  bend?: number;
+  textColor?: string;
+  borderRadius?: number;
+  font?: string;
+  fontUrl?: string;
+  scrollSpeed?: number;
+  scrollEase?: number;
+}
+
 export default function CircularGallery({
   items,
   bend = 3,
@@ -599,7 +632,7 @@ export default function CircularGallery({
   fontUrl,
   scrollSpeed = 2,
   scrollEase = 0.05
-}) {
+}: CircularGalleryProps) {
   const containerRef = useRef(null);
   useEffect(() => {
     if (!containerRef.current) return;

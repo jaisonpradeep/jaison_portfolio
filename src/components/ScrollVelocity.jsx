@@ -28,6 +28,20 @@ function useElementWidth(ref) {
   return width;
 }
 
+/**
+ * @param {object} props
+ * @param {any[]} [props.texts]
+ * @param {number} [props.velocity]
+ * @param {string} [props.className]
+ * @param {number} [props.damping]
+ * @param {number} [props.stiffness]
+ * @param {number} [props.numCopies]
+ * @param {object} [props.velocityMapping]
+ * @param {string} [props.parallaxClassName]
+ * @param {string} [props.scrollerClassName]
+ * @param {object} [props.parallaxStyle]
+ * @param {object} [props.scrollerStyle]
+ */
 export const ScrollVelocity = ({
   texts = [],
   velocity = 100,
