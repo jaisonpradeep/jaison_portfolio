@@ -7,6 +7,10 @@ import {
   useTransform,
   useSpring,
 } from "framer-motion";
+import CurvedLoop from "./CurvedLoop";
+import TextType from "./TextType";
+import ScrollVelocity from "./ScrollVelocity";
+import Lanyard from "./Lanyard";
 
 /* ─── WordReveal Component ─────────────────────────────────────────────────── */
 function WordReveal({ text, className = "" }: { text: string; className?: string }) {
@@ -82,30 +86,90 @@ export default function About() {
   const y       = useSpring(rawY,       { stiffness: 100, damping: 30, mass: 0.5 });
 
   return (
-    <motion.section
+    <section
       ref={sectionRef}
       id="about"
-      style={{ opacity, y }}
-      className="relative min-h-screen py-24 md:py-32 w-full overflow-hidden bg-pearl flex items-center"
+      className="relative min-h-screen pt-16 pb-0 w-full bg-slate-200 flex flex-col"
     >
+      <motion.div style={{ opacity, y }} className="w-full flex-1 flex flex-col">
       {/* Decorative blur blobs */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[30%] right-[-10%] w-[45vw] h-[45vw] rounded-full bg-radial from-cyan-100/35 to-transparent blur-3xl" />
         <div className="absolute bottom-[20%] left-[-15%] w-[55vw] h-[55vw] rounded-full bg-radial from-purple-100/30 to-transparent blur-3xl" />
       </div>
 
-      <div className="container mx-auto px-6 md:px-12 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-12 items-center">
+      {/* Interactive 3D Lanyard Card hanging in the top right */}
+      <div className="absolute inset-0 w-full h-full z-30 hidden xl:block pointer-events-none">
+        <Lanyard
+          position={[0, 0, 27]}
+          gravity={[0, -40, 0]}
+          frontImage="/images/profile.jpg"
+          backImage="/images/profile.jpg"
+          imageFit="cover"
+          lanyardWidth={0.8}
+        />
+      </div>
 
-        {/* ── Left: Story & counters ──────────────────────────────────────── */}
+      {/* ── Curved Loop Heading (full-bleed) ──────────────────────────────── */}
+      <div style={{ width: '100vw', marginLeft: 'calc(-50vw + 50%)', position: 'relative', zIndex: 10 }}>
+        <CurvedLoop 
+          marqueeText="Engineering with Precision. Designing for Human Emotion."
+          speed={2}
+          curveAmount={220}
+          direction="left"
+          interactive={true}
+          className="curved-heading"
+        />
+      </div>
+
+      <div className="container mx-auto px-6 md:px-12 relative z-10 w-full flex flex-col items-center justify-center gap-20 flex-1 pt-4 pb-16">
+
+        {/* ── Content Grid Below ────────────────────────────────────────────── */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-12 items-center">
+
+        {/* ── Left: Story ──────────────────────────────────────────────────── */}
         <div className="lg:col-span-6 flex flex-col items-start text-left">
           <span className="text-xs font-bold uppercase tracking-widest text-electric-blue font-mono mb-4 inline-block">
             {/* // WHO I AM */}
           </span>
 
-          <h2 className="text-5xl md:text-7xl lg:text-[5.5rem] font-black tracking-tight text-slate-900 font-display leading-[0.9] mb-8">
-            Engineering with Precision.{" "}
-            <span className="gradient-text-vibrant">Designing for Human Emotion.</span>
-          </h2>
+          <div
+            className="mb-5 flex items-center gap-3 text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl"
+            style={{
+              fontFamily: 'var(--font-barlow-condensed), sans-serif',
+              fontWeight: 800,
+              letterSpacing: '0.3em',
+              textTransform: 'uppercase',
+              color: '#94a3b8',
+            }}
+          >
+            <span className="inline-block w-8 h-px bg-slate-400 flex-shrink-0" />
+            <div className="h-[45px] sm:h-[60px] md:h-[80px] lg:h-[100px] xl:h-[110px] w-max max-w-full flex items-center overflow-hidden">
+              <TextType
+                text={["About Me", "Who I Am", "My Story"]}
+                typingSpeed={80}
+                deletingSpeed={45}
+                pauseDuration={2200}
+                showCursor={true}
+                cursorCharacter="|"
+                loop={true}
+                startOnVisible={true}
+                cursorClassName="text-slate-400"
+              />
+            </div>
+            <span className="inline-block w-8 h-px bg-slate-400 flex-shrink-0" />
+          </div>
+
+          {/* Static Profile Photo for mobile/tablet (hidden on desktop/xl where 3D Lanyard handles it) */}
+          <div className="w-full max-w-[280px] sm:max-w-[320px] mx-auto lg:mx-0 mb-8 xl:hidden">
+            <div className="relative aspect-3/4 rounded-3xl overflow-hidden border border-slate-300/40 shadow-md bg-slate-100/40 p-2">
+              <img 
+                src="/images/profile.jpg" 
+                alt="Jaison Pradeep" 
+                className="w-full h-full object-cover rounded-2xl" 
+              />
+            </div>
+          </div>
 
           <WordReveal 
             text="Hello, I'm Jaison Pradeep. I specialize in building robust, performant full-stack systems and integrating advanced artificial intelligence models into seamless frontend designs."
@@ -119,7 +183,7 @@ export default function About() {
         </div>
 
         {/* ── Right: Low-contrast stats cards with hover motion and glow ───── */}
-        <div className="lg:col-span-6 grid grid-cols-2 gap-4 sm:gap-6 w-full">
+        <div className="lg:col-span-6 grid grid-cols-2 gap-4 sm:gap-6 w-full mt-10 lg:mt-0 xl:mt-64">
           {[
             {
               large: "2+",
@@ -153,21 +217,90 @@ export default function About() {
                 scale: 1.015,
                 transition: { type: "spring", stiffness: 400, damping: 20 }
               }}
-              className="bg-slate-100/40 border border-slate-200/50 p-8 rounded-3xl flex flex-col justify-center min-h-[150px] sm:min-h-[170px] shadow-sm hover:shadow-[0_20px_40px_rgba(6,182,212,0.12)] hover:border-cyan-300/60 hover:bg-white transition-all duration-300 group relative overflow-hidden cursor-none"
+              className="bg-slate-100/40 border border-slate-200/50 p-4 rounded-xl flex flex-col justify-center min-h-[90px] sm:min-h-[110px] shadow-sm hover:shadow-[0_12px_24px_rgba(6,182,212,0.06)] hover:border-cyan-300/60 hover:bg-white transition-all duration-300 group relative overflow-hidden cursor-none"
             >
               {/* Soft light cyan radial glow on hover inside the card */}
               <div className="absolute inset-0 bg-radial from-cyan-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
               
-              <span className="font-playfair italic text-slate-800 text-4xl sm:text-5xl font-medium tracking-tight mb-2 block select-none group-hover:text-cyan-600 transition-colors duration-300 origin-left">
+              <span className="font-playfair italic text-slate-800 text-xl sm:text-2xl font-medium tracking-tight mb-0.5 block select-none group-hover:text-cyan-600 transition-colors duration-300 origin-left">
                 {w.large}
               </span>
-              <span className="font-sans text-[11px] sm:text-xs md:text-sm font-medium tracking-wide text-slate-500 group-hover:text-slate-700 transition-colors duration-300 leading-tight">
+              <span className="font-sans text-[9px] sm:text-[10px] md:text-[11px] font-medium tracking-wide text-slate-500 group-hover:text-slate-700 transition-colors duration-300 leading-tight">
                 {w.label}
               </span>
             </motion.div>
           ))}
         </div>
+        </div>
       </div>
-    </motion.section>
+      {/* ── Tech Stack ScrollVelocity Strip ──────────────────────────────── */}
+      <div
+        style={{
+          width: '100vw',
+          marginLeft: 'calc(-50vw + 50%)',
+          position: 'relative',
+          zIndex: 10,
+          borderTop: '1px solid rgba(148,163,184,0.2)',
+          marginTop: 'auto',
+          paddingTop: '4rem',
+          paddingBottom: '0',
+        }}
+      >
+        <ScrollVelocity
+          texts={[
+            <span key="tech" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5em' }}>
+              {[
+                { label: 'FULL STACK',   color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'MERN STACK',   color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'REACT',        color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'NEXT.JS',      color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'NODE.JS',      color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'EXPRESS',      color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'TYPESCRIPT',   color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'JAVASCRIPT',   color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'PYTHON',       color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'JAVA',         color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'MYSQL',        color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'MONGODB',      color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'POSTGRESQL',   color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'PRISMA',       color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'FIREBASE',     color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+                { label: 'REST APIs',    color: '#0f172a' },
+                { label: '•',            color: '#0f172a' },
+              ].map((item, i) => (
+                <span key={i} style={{ color: item.color, flexShrink: 0 }}>{item.label}</span>
+              ))}
+            </span>
+          ]}
+          velocity={60}
+          className="about-velocity-text"
+          parallaxStyle={{ overflow: 'hidden' }}
+          scrollerStyle={{
+            fontFamily: 'var(--font-barlow-condensed), sans-serif',
+            fontWeight: 900,
+            fontSize: '5rem',
+            letterSpacing: '0.04em',
+            lineHeight: 1.1,
+            gap: '0',
+          }}
+        />
+      </div>
+      </motion.div>
+    </section>
   );
 }

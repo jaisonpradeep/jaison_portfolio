@@ -203,7 +203,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             {/* Title */}
             <motion.h3
               variants={itemVariants}
-              className="font-display font-black text-5xl md:text-6xl xl:text-7xl text-slate-900 leading-[0.95] mb-5"
+              className="font-display font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-slate-900 leading-[0.95] mb-5"
             >
               {project.title}
             </motion.h3>

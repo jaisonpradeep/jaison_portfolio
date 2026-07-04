@@ -113,11 +113,11 @@ function TiltCard({
 
 // Column Parallax Component to simulate smooth Lenis scroll layout offsets
 function ScrollParallaxCol({ children, index }: { children: React.ReactNode; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const trackerRef = useRef<HTMLDivElement>(null);
   
-  // Track scroll position of the column relative to viewport
+  // Track scroll position of the static container relative to viewport
   const { scrollYProgress } = useScroll({
-    target: ref,
+    target: trackerRef,
     offset: ["start end", "end start"],
   });
 
@@ -126,13 +126,14 @@ function ScrollParallaxCol({ children, index }: { children: React.ReactNode; ind
   const y = useTransform(scrollYProgress, [0, 1], [30 * (index - 1), -30 * (index - 1)]);
 
   return (
-    <motion.div
-      ref={ref}
-      style={{ y }}
-      className="w-full flex justify-center"
-    >
-      {children}
-    </motion.div>
+    <div ref={trackerRef} className="w-full">
+      <motion.div
+        style={{ y }}
+        className="w-full flex justify-center"
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
 

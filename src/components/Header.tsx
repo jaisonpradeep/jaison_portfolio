@@ -176,7 +176,7 @@ export default function Header() {
               </span>
               <a
                 href="mailto:jaisonpradeep292002@gmail.com"
-                className="text-lg font-medium text-slate-900 border-b border-slate-200 pb-0.5 hover:border-slate-800 transition-colors"
+                className="text-lg font-medium text-slate-200 border-b border-slate-700 pb-0.5 hover:border-white transition-colors"
               >
                 jaisonpradeep292002@gmail.com
               </a>
