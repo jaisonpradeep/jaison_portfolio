@@ -125,6 +125,14 @@ function Band({
     rot = new THREE.Vector3(),
     dir = new THREE.Vector3();
   const segmentProps = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 4, linearDamping: 4 };
+  const anchorPosition = useMemo(() => {
+    if (typeof window === 'undefined') return [3.4, 5.2, 0];
+    const w = window.innerWidth;
+    if (w < 640) return [0, 5.2, 0];
+    if (w < 1024) return [1.2, 5.2, 0];
+    if (w < 1280) return [2.2, 5.2, 0];
+    return [3.4, 5.2, 0];
+  }, [isMobile]);
   const { nodes, materials } = useGLTF(cardGLB);
   const texture = useTexture(lanyardImage || lanyard);
   // useTexture must be called unconditionally; use a blank pixel when an image
@@ -224,10 +232,8 @@ function Band({
           const trans = ref.current.translation();
           if (!ref.current.lerped) ref.current.lerped = new THREE.Vector3().copy(trans);
           const clampedDistance = Math.max(0.1, Math.min(1, ref.current.lerped.distanceTo(trans)));
-          ref.current.lerped.lerp(
-            trans,
-            delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed))
-          );
+          const alpha = Math.max(0, Math.min(1, delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed))));
+          ref.current.lerped.lerp(trans, alpha);
         });
 
         const p0 = j3.current.translation();
@@ -261,7 +267,7 @@ function Band({
 
   return (
     <>
-      <group position={[3.4, 5.2, 0]}>
+      <group position={anchorPosition}>
         <RigidBody ref={fixed} {...segmentProps} type="fixed" />
         <RigidBody position={[0.25, 0, 0]} ref={j1} {...segmentProps}>
           <BallCollider args={[0.1]} />

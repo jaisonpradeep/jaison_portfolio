@@ -167,15 +167,18 @@ export default function About() {
             <span className="inline-block w-8 h-px bg-slate-400 flex-shrink-0" />
           </div>
 
-          {/* Static Profile Photo for mobile/tablet (hidden on desktop/xl where 3D Lanyard handles it) */}
-          <div className="w-full max-w-[280px] sm:max-w-[320px] mx-auto lg:mx-0 mb-8 xl:hidden">
-            <div className="relative aspect-3/4 rounded-3xl overflow-hidden border border-slate-300/40 shadow-md bg-slate-100/40 p-2">
-              <img 
-                src="/images/profile.jpg" 
-                alt="Jaison Pradeep" 
-                className="w-full h-full object-cover rounded-2xl" 
+          {/* 3D Lanyard Card for mobile/tablet (visible on screen sizes under xl) */}
+          <div className="w-full max-w-[320px] h-[420px] mx-auto lg:mx-0 mb-8 xl:hidden relative pointer-events-auto">
+            {mounted && (
+              <Lanyard
+                position={[0, 0, 24]}
+                gravity={[0, -40, 0]}
+                frontImage="/images/profile.jpg"
+                backImage="/images/profile.jpg"
+                imageFit="cover"
+                lanyardWidth={0.8}
               />
-            </div>
+            )}
           </div>
 
           <WordReveal 
