@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   motion,
   useScroll,
@@ -55,6 +55,11 @@ function WordReveal({ text, className = "" }: { text: string; className?: string
 /* ─── About ──────────────────────────────────────────────────────────────────── */
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   /* Scroll progress across the full section lifetime */
   const { scrollYProgress } = useScroll({
@@ -100,14 +105,16 @@ export default function About() {
 
       {/* Interactive 3D Lanyard Card hanging in the top right */}
       <div className="absolute inset-0 w-full h-full z-30 hidden xl:block pointer-events-none">
-        <Lanyard
-          position={[0, 0, 27]}
-          gravity={[0, -40, 0]}
-          frontImage="/images/profile.jpg"
-          backImage="/images/profile.jpg"
-          imageFit="cover"
-          lanyardWidth={0.8}
-        />
+        {mounted && (
+          <Lanyard
+            position={[0, 0, 27]}
+            gravity={[0, -40, 0]}
+            frontImage="/images/profile.jpg"
+            backImage="/images/profile.jpg"
+            imageFit="cover"
+            lanyardWidth={0.8}
+          />
+        )}
       </div>
 
       {/* ── Curved Loop Heading (full-bleed) ──────────────────────────────── */}

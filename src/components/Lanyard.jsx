@@ -101,6 +101,9 @@ export default function Lanyard({
     </div>
   );
 }
+
+const isValidVector = (v) => v && typeof v.x === 'number' && !isNaN(v.x) && !isNaN(v.y) && !isNaN(v.z);
+
 function Band({
   maxSpeed = 50,
   minSpeed = 0,
@@ -206,22 +209,50 @@ function Band({
       card.current?.setNextKinematicTranslation({ x: vec.x - dragged.x, y: vec.y - dragged.y, z: vec.z - dragged.z });
     }
     if (fixed.current) {
-      [j1, j2].forEach(ref => {
-        if (!ref.current.lerped) ref.current.lerped = new THREE.Vector3().copy(ref.current.translation());
-        const clampedDistance = Math.max(0.1, Math.min(1, ref.current.lerped.distanceTo(ref.current.translation())));
-        ref.current.lerped.lerp(
-          ref.current.translation(),
-          delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed))
-        );
-      });
-      curve.points[0].copy(j3.current.translation());
-      curve.points[1].copy(j2.current.lerped);
-      curve.points[2].copy(j1.current.lerped);
-      curve.points[3].copy(fixed.current.translation());
-      band.current.geometry.setPoints(curve.getPoints(isMobile ? 16 : 32));
-      ang.copy(card.current.angvel());
-      rot.copy(card.current.rotation());
-      card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
+      let hasNaN = false;
+      const j1_t = j1.current?.translation();
+      const j2_t = j2.current?.translation();
+      const j3_t = j3.current?.translation();
+      const fixed_t = fixed.current?.translation();
+
+      if (!isValidVector(j1_t) || !isValidVector(j2_t) || !isValidVector(j3_t) || !isValidVector(fixed_t)) {
+        hasNaN = true;
+      }
+
+      if (!hasNaN) {
+        [j1, j2].forEach(ref => {
+          const trans = ref.current.translation();
+          if (!ref.current.lerped) ref.current.lerped = new THREE.Vector3().copy(trans);
+          const clampedDistance = Math.max(0.1, Math.min(1, ref.current.lerped.distanceTo(trans)));
+          ref.current.lerped.lerp(
+            trans,
+            delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed))
+          );
+        });
+
+        const p0 = j3.current.translation();
+        const p1 = j2.current.lerped;
+        const p2 = j1.current.lerped;
+        const p3 = fixed.current.translation();
+
+        if (isValidVector(p0) && isValidVector(p1) && isValidVector(p2) && isValidVector(p3)) {
+          curve.points[0].copy(p0);
+          curve.points[1].copy(p1);
+          curve.points[2].copy(p2);
+          curve.points[3].copy(p3);
+          if (band.current && band.current.geometry) {
+            band.current.geometry.setPoints(curve.getPoints(isMobile ? 16 : 32));
+          }
+        }
+      }
+
+      const card_ang = card.current?.angvel();
+      const card_rot = card.current?.rotation();
+      if (isValidVector(card_ang) && isValidVector(card_rot)) {
+        ang.copy(card_ang);
+        rot.copy(card_rot);
+        card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
+      }
     }
   });
 
@@ -270,7 +301,7 @@ function Band({
         </RigidBody>
       </group>
       <mesh ref={band}>
-        <meshLineGeometry />
+        <meshLineGeometry points={curve.getPoints(isMobile ? 16 : 32)} />
         <meshLineMaterial
           color="white"
           resolution={isMobile ? [1000, 2000] : [1000, 1000]}
