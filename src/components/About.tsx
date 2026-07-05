@@ -168,10 +168,10 @@ export default function About() {
           </div>
 
           {/* 3D Lanyard Card for mobile/tablet (visible on screen sizes under xl) */}
-          <div className="w-full max-w-[320px] h-[420px] mx-auto lg:mx-0 mb-8 xl:hidden relative pointer-events-auto">
+          <div className="w-full max-w-[360px] h-[480px] mx-auto lg:mx-0 mb-8 xl:hidden relative pointer-events-auto">
             {mounted && (
               <Lanyard
-                position={[0, 0, 24]}
+                position={[0, 0, 18]}
                 gravity={[0, -40, 0]}
                 frontImage="/images/profile.jpg"
                 backImage="/images/profile.jpg"
