@@ -8,7 +8,7 @@ import {
   useSpring,
 } from "framer-motion";
 import { useLenis } from "./SmoothScrollProvider";
-import { Download, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Download, Share2, Sparkles, Volume2, VolumeX } from "lucide-react";
 import Magnetic from "./Magnetic";
 
 export default function Hero() {
@@ -17,6 +17,8 @@ export default function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [isResumeActionPending, setIsResumeActionPending] = useState(false);
+  const [resumeActionError, setResumeActionError] = useState("");
 
   const attemptAutoplay = useCallback(async () => {
     const video = videoRef.current;
@@ -66,6 +68,60 @@ export default function Hero() {
       if (videoRef.current.paused) {
         void attemptAutoplay();
       }
+    }
+  };
+
+  const handleMobileResume = async () => {
+    setIsResumeActionPending(true);
+    setResumeActionError("");
+
+    try {
+      const response = await fetch("/resume.pdf");
+      if (!response.ok) {
+        throw new Error(`Resume request failed with status ${response.status}`);
+      }
+
+      const pdf = await response.blob();
+      const file = new File([pdf], "Jaison-Pradeep-Resume.pdf", {
+        type: "application/pdf",
+      });
+
+      if (
+        typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({
+          files: [file],
+          title: "Jaison Pradeep Resume",
+        });
+        return;
+      }
+
+      if (typeof navigator.share === "function") {
+        await navigator.share({
+          title: "Jaison Pradeep Resume",
+          text: "Download Jaison Pradeep's resume.",
+          url: new URL("/resume.pdf", window.location.href).toString(),
+        });
+        return;
+      }
+
+      const downloadUrl = URL.createObjectURL(file);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = downloadUrl;
+      downloadLink.download = file.name;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+
+      console.error("Unable to download or share the resume.", error);
+      setResumeActionError("Unable to prepare the resume. Please try again.");
+    } finally {
+      setIsResumeActionPending(false);
     }
   };
 
@@ -174,11 +230,26 @@ export default function Hero() {
             </Magnetic>
 
             <Magnetic strength={0.2} range={40}>
+              <button
+                type="button"
+                onClick={() => void handleMobileResume()}
+                disabled={isResumeActionPending}
+                aria-label="Download or share my Resume"
+                className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-black/35 disabled:opacity-60 md:hidden"
+                style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+              >
+                <Download className="h-4 w-4" />
+                <Share2 className="h-4 w-4" />
+                {isResumeActionPending ? "Preparing Resume" : "Download / Share Resume"}
+              </button>
+            </Magnetic>
+
+            <Magnetic strength={0.2} range={40}>
               <a
                 href="/resume.pdf"
                 download="Jaison-Pradeep-Resume.pdf"
                 aria-label="Download my Resume"
-                className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-black/35"
+                className="pointer-events-auto hidden items-center gap-2 rounded-full border border-white/25 bg-black/20 px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-black/35 md:flex"
                 style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
               >
                 <Download className="h-4 w-4" />
@@ -186,6 +257,11 @@ export default function Hero() {
               </a>
             </Magnetic>
           </motion.div>
+          {resumeActionError && (
+            <p role="alert" className="pointer-events-auto mt-2 text-center text-xs text-red-200 md:hidden">
+              {resumeActionError}
+            </p>
+          )}
 
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
