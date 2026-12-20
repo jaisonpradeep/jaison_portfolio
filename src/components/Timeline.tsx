@@ -110,7 +110,7 @@ export default function Timeline() {
     <section
       id="timeline"
       aria-labelledby="timeline-heading"
-      className="relative w-full overflow-hidden bg-pearl py-12 sm:py-16 md:py-28"
+      className="relative w-full overflow-hidden bg-pearl pt-12 pb-12 sm:pt-16 sm:pb-16 md:pt-28 md:pb-24"
     >
       <div className="container relative z-10 mx-auto flex w-full flex-col items-center px-4 sm:px-6 md:px-12">
         <header className="mb-8 max-w-3xl text-center sm:mb-10 md:mb-16">

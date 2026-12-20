@@ -296,7 +296,7 @@ export default function About() {
           zIndex: 10,
           borderTop: '1px solid rgba(148,163,184,0.2)',
           marginTop: 'auto',
-          paddingTop: '4rem',
+          paddingTop: '3.5rem',
           paddingBottom: '0',
         }}
       >

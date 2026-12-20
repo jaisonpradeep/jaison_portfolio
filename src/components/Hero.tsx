@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useScroll,
@@ -16,12 +16,56 @@ export default function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+
+  const attemptAutoplay = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    try {
+      await video.play();
+      setAutoplayBlocked(false);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        setAutoplayBlocked(true);
+        return;
+      }
+
+      console.error("Unable to play the hero background video.", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    const syncPlayback = () => {
+      if (document.visibilityState === "visible") {
+        void attemptAutoplay();
+      } else {
+        video.pause();
+      }
+    };
+
+    syncPlayback();
+    video.addEventListener("canplay", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+
+    return () => {
+      video.removeEventListener("canplay", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
+    };
+  }, [attemptAutoplay]);
 
   const handleAudioToggle = () => {
     if (videoRef.current) {
       const newMutedState = !videoRef.current.muted;
       videoRef.current.muted = newMutedState;
       setIsMuted(newMutedState);
+      if (videoRef.current.paused) {
+        void attemptAutoplay();
+      }
     }
   };
 
@@ -54,10 +98,10 @@ export default function Hero() {
       <video
         ref={videoRef}
         autoPlay
-        muted={true}
+        muted={isMuted}
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         className="absolute inset-0 w-full h-full object-cover"
         style={{ zIndex: 0 }}
       >
@@ -178,6 +222,16 @@ export default function Hero() {
           />
         </button>
       </motion.div>
+
+      {autoplayBlocked && (
+        <button
+          type="button"
+          onClick={() => void attemptAutoplay()}
+          className="absolute right-16 top-4 z-50 rounded-full border border-white/25 bg-black/40 px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-md sm:right-20 sm:top-6 md:right-24 md:top-8"
+        >
+          Tap to play video
+        </button>
+      )}
 
       <button
         onClick={handleAudioToggle}
