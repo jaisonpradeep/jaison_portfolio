@@ -110,16 +110,16 @@ export default function Timeline() {
     <section
       id="timeline"
       aria-labelledby="timeline-heading"
-      className="relative w-full overflow-hidden bg-pearl py-20 md:py-28"
+      className="relative w-full overflow-hidden bg-pearl py-12 sm:py-16 md:py-28"
     >
-      <div className="container relative z-10 mx-auto flex w-full flex-col items-center px-6 md:px-12">
-        <header className="mb-14 max-w-3xl text-center md:mb-16">
+      <div className="container relative z-10 mx-auto flex w-full flex-col items-center px-4 sm:px-6 md:px-12">
+        <header className="mb-8 max-w-3xl text-center sm:mb-10 md:mb-16">
           <motion.span
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.4 }}
-            className="mb-4 inline-block font-mono text-sm font-bold uppercase tracking-[0.24em] text-electric-blue md:text-base"
+            className="mb-3 inline-block font-mono text-xs font-bold uppercase tracking-[0.16em] text-electric-blue sm:text-sm sm:tracking-[0.2em] md:mb-4 md:text-base md:tracking-[0.24em]"
           >
             Education & Experience
           </motion.span>
@@ -129,12 +129,12 @@ export default function Timeline() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-5 flex flex-wrap items-baseline justify-center gap-x-3 tracking-tight"
+            className="mb-3 flex flex-wrap items-baseline justify-center gap-x-2 tracking-tight md:mb-5 md:gap-x-3"
           >
-            <span className="font-rye text-5xl font-normal uppercase text-slate-900 md:text-7xl">
+            <span className="font-rye text-3xl font-normal uppercase text-slate-900 sm:text-4xl md:text-7xl">
               My
             </span>
-            <span className="bg-gradient-to-r from-electric-blue via-purple-accent to-pink-accent bg-clip-text font-rye text-5xl font-normal text-transparent md:text-7xl">
+            <span className="bg-gradient-to-r from-electric-blue via-purple-accent to-pink-accent bg-clip-text font-rye text-3xl font-normal text-transparent sm:text-4xl md:text-7xl">
               Journey
             </span>
           </motion.h2>
@@ -143,21 +143,21 @@ export default function Timeline() {
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mb-5 h-px w-24 origin-center bg-gradient-to-r from-transparent via-electric-blue to-transparent"
+            className="mx-auto mb-3 h-px w-16 origin-center bg-gradient-to-r from-transparent via-electric-blue to-transparent md:mb-5 md:w-24"
           />
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.45, delay: 0.12 }}
-            className="text-base leading-relaxed text-slate-500 md:text-lg"
+            className="text-sm leading-snug text-slate-500 sm:text-base md:text-lg md:leading-relaxed"
           >
             Academic milestones, research, and hands-on experience that shaped my path in technology.
           </motion.p>
         </header>
 
         <div ref={timelineRef} className="relative w-full max-w-4xl">
-          <div aria-hidden="true" className="absolute bottom-5 left-[17px] top-5 w-px bg-slate-200 md:left-[19px]">
+          <div aria-hidden="true" className="absolute bottom-3 left-[13px] top-3 w-px bg-slate-200 md:bottom-5 md:left-[19px] md:top-5">
             <motion.div
               initial={{ opacity: 0.45 }}
               animate={
@@ -186,10 +186,10 @@ export default function Timeline() {
               return (
                 <li
                   key={item.title}
-                  className="relative mb-5 pl-12 last:mb-0 md:pl-16"
+                  className="relative mb-3 pl-9 last:mb-0 sm:pl-11 md:mb-5 md:pl-16"
                 >
                   <div
-                    className="absolute left-0 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-electric-blue shadow-sm md:h-10 md:w-10"
+                    className="absolute left-0 top-4 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-electric-blue shadow-sm md:top-5 md:h-10 md:w-10"
                   >
                     <motion.span
                       aria-hidden="true"
@@ -207,7 +207,7 @@ export default function Timeline() {
                       }}
                       className="pointer-events-none absolute -inset-1 -z-10 rounded-full bg-electric-blue/40 blur-md"
                     />
-                    <Icon className="h-4 w-4 md:h-[18px] md:w-[18px]" aria-hidden="true" />
+                    <Icon className="h-3.5 w-3.5 md:h-[18px] md:w-[18px]" aria-hidden="true" />
                   </div>
 
                   <motion.article
@@ -216,7 +216,7 @@ export default function Timeline() {
                     viewport={{ once: true, amount: 0.2, margin: "-40px" }}
                     transition={{ duration: 0.4, ease: "easeOut" }}
                     whileHover={{ y: -3 }}
-                    className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm transition-shadow duration-300 hover:shadow-md md:p-6"
+                    className="relative overflow-hidden rounded-xl border border-slate-200/80 bg-white/80 p-3 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-4 md:rounded-2xl md:p-6"
                   >
                     <motion.div
                       aria-hidden="true"
@@ -224,42 +224,42 @@ export default function Timeline() {
                       whileInView={{ scaleX: 1 }}
                       viewport={{ once: true, amount: 0.25, margin: "-40px" }}
                       transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute inset-x-5 top-0 h-0.5 origin-left bg-gradient-to-r from-electric-blue via-purple-accent to-pink-accent md:inset-x-6"
+                      className="absolute inset-x-3 top-0 h-0.5 origin-left bg-gradient-to-r from-electric-blue via-purple-accent to-pink-accent md:inset-x-6"
                     />
-                    <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="flex min-w-0 items-start gap-3">
+                    <div className="mb-1 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between md:mb-2">
+                      <div className="flex min-w-0 items-start gap-2 md:gap-3">
                         <span
                           aria-hidden="true"
-                          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-electric-blue/10 text-electric-blue"
+                          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-electric-blue/10 text-electric-blue md:h-9 md:w-9 md:rounded-xl"
                         >
-                          <Icon className="h-[18px] w-[18px]" />
+                          <Icon className="h-4 w-4 md:h-[18px] md:w-[18px]" />
                         </span>
                         <h3
-                          className="font-heading text-2xl font-bold leading-snug text-slate-900 md:text-3xl"
+                          className="font-heading text-lg font-bold leading-tight text-slate-900 sm:text-xl md:text-3xl md:leading-snug"
                         >
                           {item.title}
                         </h3>
                       </div>
                       <span
-                        className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 font-display text-lg font-bold tracking-wide text-slate-600 md:text-xl"
+                        className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-display text-sm font-bold tracking-wide text-slate-600 md:gap-1.5 md:px-3 md:py-1 md:text-xl"
                       >
-                        <Calendar className="h-4 w-4" aria-hidden="true" />
+                        <Calendar className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
                         {item.period}
                       </span>
                     </div>
                     <p
-                      className="text-base font-semibold text-slate-600 md:text-lg"
+                      className="text-sm font-semibold text-slate-600 md:text-lg"
                     >
                       {item.organization}
                     </p>
                     <p
-                      className="my-2 flex items-center gap-1.5 text-sm text-slate-400"
+                      className="my-1 flex items-center gap-1 text-xs text-slate-400 md:my-2 md:gap-1.5 md:text-sm"
                     >
-                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      <MapPin className="h-3 w-3 md:h-3.5 md:w-3.5" aria-hidden="true" />
                       {item.location}
                     </p>
                     <p
-                      className="text-base leading-relaxed text-slate-500 md:text-lg"
+                      className="text-sm leading-snug text-slate-500 md:text-lg md:leading-relaxed"
                     >
                       {item.detail}
                     </p>
@@ -270,20 +270,20 @@ export default function Timeline() {
           </ol>
         </div>
 
-        <div className="mt-16 w-full max-w-4xl md:mt-20">
-          <div className="mb-7 flex items-center gap-3">
-            <Briefcase className="h-5 w-5 text-electric-blue" aria-hidden="true" />
+        <div className="mt-10 w-full max-w-4xl md:mt-20">
+          <div className="mb-4 flex items-center gap-2 md:mb-7 md:gap-3">
+            <Briefcase className="h-4 w-4 text-electric-blue md:h-5 md:w-5" aria-hidden="true" />
             <motion.h3
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.4 }}
-              className="font-heading text-3xl font-bold text-slate-900 md:text-4xl"
+              className="font-heading text-xl font-bold text-slate-900 md:text-4xl"
             >
               Internships
             </motion.h3>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2 md:gap-5">
             {INTERNSHIPS.map((internship, index) => (
               <motion.article
                 key={internship.title}
@@ -292,19 +292,19 @@ export default function Timeline() {
                 viewport={{ once: true, amount: 0.2, margin: "-40px" }}
                 transition={{ duration: 0.4, delay: index * 0.06, ease: "easeOut" }}
                 whileHover={{ y: -3 }}
-                className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm transition-shadow duration-300 hover:shadow-md md:p-6"
+                className="rounded-xl border border-slate-200/80 bg-white/80 p-3 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-4 md:rounded-2xl md:p-6"
               >
-                <span className="mb-2 block font-mono text-xs font-bold uppercase tracking-widest text-electric-blue md:text-sm">
+                <span className="mb-1.5 block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-electric-blue sm:text-xs md:mb-2 md:text-sm md:tracking-widest">
                   {internship.current ? "Currently Working" : "Internship"}
                 </span>
-                <h4 className="font-heading text-2xl font-bold text-slate-900 md:text-3xl">{internship.title}</h4>
-                <p className="mt-1 text-base font-semibold text-slate-600 md:text-lg">{internship.organization}</p>
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-400">
-                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                <h4 className="font-heading text-lg font-bold text-slate-900 sm:text-xl md:text-3xl">{internship.title}</h4>
+                <p className="mt-1 text-sm font-semibold text-slate-600 md:text-lg">{internship.organization}</p>
+                <p className="mt-1.5 flex items-center gap-1 text-xs text-slate-400 md:mt-2 md:gap-1.5 md:text-sm">
+                  <MapPin className="h-3 w-3 md:h-3.5 md:w-3.5" aria-hidden="true" />
                   {internship.location}
                 </p>
                 {internship.details && internship.details.length > 0 && (
-                  <ul className="mt-4 space-y-2 text-base leading-relaxed text-slate-500 md:text-lg">
+                  <ul className="mt-3 space-y-1.5 text-sm leading-snug text-slate-500 md:mt-4 md:space-y-2 md:text-lg md:leading-relaxed">
                     {internship.details.map((detail) => (
                       <li key={detail} className="flex items-start gap-2">
                         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-electric-blue/70" />
