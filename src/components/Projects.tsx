@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   motion,
+  useInView,
   useMotionValue,
   useSpring,
   useTransform,
-  MotionValue,
 } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { Github, ExternalLink, ArrowUpRight } from "lucide-react";
 import Magnetic from "./Magnetic";
-import { useLenisScrollProgress } from "./useLenisScroll";
+import Image from "next/image";
 
 interface Project {
   title: string;
@@ -110,7 +110,7 @@ function TechTag({ label, delay, accent }: { label: string; delay: number; accen
       transition={{ duration: 0.4, delay, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ scale: 1.1, y: -2 }}
       style={{ borderColor: `${accent}40`, color: accent }}
-      className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full border bg-white/70 backdrop-blur-sm shadow-sm cursor-default select-none"
+      className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full border bg-white shadow-sm cursor-default select-none"
     >
       {label}
     </motion.span>
@@ -121,13 +121,14 @@ function TechTag({ label, delay, accent }: { label: string; delay: number; accen
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const isInView = useInView(containerRef, { margin: "100px" });
   const { rotateX, rotateY, onMouseMove, onMouseLeave } = useCardTilt(7);
-
-  /* Lenis-driven parallax on the image — silky smooth */
-  const rawProgress = useLenisScrollProgress(containerRef, [-90, 90]);
-  const imgY = useSpring(rawProgress, { stiffness: 60, damping: 20 });
-
   const isEven = index % 2 === 0;
+
+  useEffect(() => {
+    if (!isInView) videoRef.current?.pause();
+  }, [isInView]);
 
   /* Text stagger */
   const textVariants: Variants = {
@@ -142,10 +143,10 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
     <motion.div
       ref={containerRef}
-      initial={{ opacity: 0, y: 70 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
       className="relative w-full"
     >
       {/* 3-D tilt shell */}
@@ -153,18 +154,18 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
-        className="relative w-full rounded-[40px] overflow-hidden bg-white border border-slate-200/60 shadow-[0_8px_70px_-12px_rgba(0,0,0,0.13)] group"
+        className="relative w-full rounded-[32px] overflow-hidden bg-white border border-slate-200/60 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.12)] group"
       >
         {/* Hover glow ring */}
         <motion.div
-          className="absolute inset-0 rounded-[40px] pointer-events-none z-0 transition-shadow duration-500"
+          className="absolute inset-0 rounded-[32px] pointer-events-none z-0 transition-shadow duration-500"
           whileHover={{
             boxShadow: `0 0 0 2px ${project.accent}55, 0 0 90px 0 ${project.accent}18`,
           }}
         />
 
         {/* Shimmer sweep */}
-        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-10 overflow-hidden rounded-[40px]">
+        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-10 overflow-hidden rounded-[32px]">
           <div
             className="absolute -inset-full animate-shimmer-sweep"
             style={{
@@ -174,14 +175,14 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         </div>
 
         {/* Inner grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[580px] lg:min-h-[680px]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[420px] lg:min-h-[480px]">
           {/* ── Text pane ────────────────────────────────────────────────── */}
           <motion.div
             variants={textVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className={`flex flex-col justify-center px-10 py-14 md:px-14 md:py-16 z-10 relative ${isEven ? "lg:order-1" : "lg:order-2"
+            className={`flex flex-col justify-center px-7 py-9 md:px-10 md:py-10 z-10 relative ${isEven ? "lg:order-1" : "lg:order-2"
               }`}
           >
             {/* Index + category */}
@@ -203,7 +204,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             {/* Title */}
             <motion.h3
               variants={itemVariants}
-              className="font-display font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-slate-900 leading-[0.95] mb-5"
+              className="font-display font-black text-3xl sm:text-4xl md:text-5xl xl:text-6xl text-slate-900 leading-[0.95] mb-4"
             >
               {project.title}
             </motion.h3>
@@ -211,33 +212,38 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             {/* Accent divider */}
             <motion.div
               variants={itemVariants}
-              className="w-12 h-[3px] rounded-full mb-6"
+              className="w-12 h-[3px] rounded-full mb-5"
               style={{ background: project.accent }}
             />
 
             {/* Description */}
             <motion.p
               variants={itemVariants}
-              className="text-slate-500 text-base md:text-lg leading-relaxed mb-8 font-sans max-w-lg"
+              className="text-slate-500 text-sm md:text-base leading-relaxed mb-5 font-sans max-w-lg line-clamp-4"
             >
               {project.description}
             </motion.p>
 
             {/* Tech tags */}
-            <motion.div variants={itemVariants} className="flex flex-wrap gap-2 mb-10">
-              {project.tech.map((t, i) => (
+            <motion.div variants={itemVariants} className="flex flex-wrap gap-2 mb-6">
+              {project.tech.slice(0, 6).map((t, i) => (
                 <TechTag key={t} label={t} delay={i * 0.06} accent={project.accent} />
               ))}
+              {project.tech.length > 6 && (
+                <span className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full border border-slate-200 bg-white text-slate-500">
+                  +{project.tech.length - 6} more
+                </span>
+              )}
             </motion.div>
 
             {/* CTA buttons */}
-            <motion.div variants={itemVariants} className="flex items-center gap-4">
+            <motion.div variants={itemVariants} className="flex items-center gap-3">
               <Magnetic strength={0.35} range={50}>
                 <a
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 text-sm font-bold tracking-wide transition-all duration-300 focus:outline-none cursor-none"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 text-sm font-bold tracking-wide transition-all duration-300 focus:outline-none"
                   style={{ borderColor: project.accent, color: project.accent }}
                   onMouseEnter={(e) => {
                     (e.currentTarget as HTMLElement).style.background = project.accent;
@@ -256,7 +262,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               <Magnetic strength={0.35} range={50}>
                 <a
                   href={project.demo}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold tracking-wide text-white shadow-xl transition-all duration-300 hover:scale-105 focus:outline-none cursor-none"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold tracking-wide text-white shadow-xl transition-all duration-300 hover:scale-105 focus:outline-none"
                   style={{
                     background: `linear-gradient(135deg, ${project.accent}, ${project.accent}bb)`,
                     boxShadow: `0 8px 30px -6px ${project.accent}80`,
@@ -271,31 +277,33 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
           {/* ── Image pane ───────────────────────────────────────────────── */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.93 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-            className={`relative overflow-hidden min-h-[380px] lg:min-h-0 ${isEven ? "lg:order-2 rounded-r-[40px]" : "lg:order-1 rounded-l-[40px]"
+            transition={{ duration: 0.65, delay: 0.1 }}
+            className={`relative overflow-hidden min-h-[280px] md:min-h-[340px] lg:min-h-0 ${isEven ? "lg:order-2 rounded-r-[32px]" : "lg:order-1 rounded-l-[32px]"
               }`}
           >
-            {/* Lenis-synced parallax image/video */}
-            <div className="absolute inset-0 w-full h-[130%] -top-[15%]">
+            <div className="absolute inset-0 w-full h-full">
               {project.image.endsWith('.mp4') || project.image.endsWith('.webm') ? (
-                <motion.video
-                  style={{ y: imgY }}
+                <video
+                  ref={videoRef}
                   src={project.image}
-                  className="w-full h-full object-cover will-change-transform"
-                  autoPlay
+                  className="w-full h-full object-cover"
+                  autoPlay={isInView}
                   loop
                   muted
                   playsInline
+                  preload="none"
                 />
               ) : (
-                <motion.img
-                  style={{ y: imgY }}
+                <Image
                   src={project.image}
                   alt={project.title}
-                  className="w-full h-full object-cover will-change-transform"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  quality={85}
+                  className="object-cover"
                 />
               )}
             </div>
@@ -351,31 +359,25 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="relative py-28 md:py-40 bg-white overflow-hidden"
+      className="relative py-20 md:py-28 bg-white overflow-hidden"
     >
       {/* Animated background blobs */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <motion.div
-          animate={{ scale: [1, 1.08, 1], x: [0, 20, 0] }}
-          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+        <div
           className="absolute top-[10%] right-[-20%] w-[70vw] h-[70vw] rounded-full"
           style={{
             background:
               "radial-gradient(circle, rgba(99,102,241,0.07) 0%, transparent 70%)",
           }}
         />
-        <motion.div
-          animate={{ scale: [1, 1.12, 1], x: [0, -24, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 3 }}
+        <div
           className="absolute bottom-[5%] left-[-15%] w-[60vw] h-[60vw] rounded-full"
           style={{
             background:
               "radial-gradient(circle, rgba(16,185,129,0.07) 0%, transparent 70%)",
           }}
         />
-        <motion.div
-          animate={{ scale: [1, 1.06, 1], y: [0, 16, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 6 }}
+        <div
           className="absolute top-[50%] left-[30%] w-[40vw] h-[40vw] rounded-full"
           style={{
             background:
@@ -384,9 +386,9 @@ export default function Projects() {
         />
       </div>
 
-      <div className="container mx-auto px-6 md:px-10 xl:px-16 relative z-10 max-w-[1400px]">
+      <div className="container mx-auto px-6 md:px-10 xl:px-16 relative z-10 max-w-[1200px]">
         {/* ── Section header ─────────────────────────────────────────────── */}
-        <div className="mb-24 flex flex-col items-center text-center">
+        <div className="mb-16 flex flex-col items-center text-center">
           <motion.span
             initial={{ opacity: 0, letterSpacing: "0.1em" }}
             whileInView={{ opacity: 1, letterSpacing: "0.25em" }}
@@ -394,7 +396,7 @@ export default function Projects() {
             transition={{ duration: 0.8 }}
             className="text-[11px] font-black uppercase font-mono text-indigo-400 mb-5 inline-block"
           >
-            // SELECTED PORTFOLIO
+            {"// SELECTED PORTFOLIO"}
           </motion.span>
 
           <div className="overflow-hidden">
@@ -403,7 +405,7 @@ export default function Projects() {
               whileInView={{ y: "0%" }}
               viewport={{ once: true }}
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="text-7xl sm:text-8xl md:text-9xl xl:text-[10rem] font-black tracking-tight text-slate-900 font-display leading-none"
+              className="text-6xl sm:text-7xl md:text-8xl xl:text-[8rem] font-black tracking-tight text-slate-900 font-display leading-none"
             >
               Featured Works
             </motion.h2>
@@ -422,7 +424,7 @@ export default function Projects() {
         </div>
 
         {/* ── Cards ──────────────────────────────────────────────────────── */}
-        <div className="flex flex-col gap-10 md:gap-14">
+        <div className="flex flex-col gap-8 md:gap-10">
           {displayedProjects.map((proj, idx) => (
             <ProjectCard key={proj.title} project={proj} index={idx} />
           ))}
@@ -434,7 +436,7 @@ export default function Projects() {
             <Magnetic strength={0.2} range={30}>
               <button
                 onClick={() => setShowAll(!showAll)}
-                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-bold text-sm tracking-wide overflow-hidden transition-transform hover:scale-105 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.3)] cursor-none"
+                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-bold text-sm tracking-wide overflow-hidden transition-transform hover:scale-105 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.3)]"
               >
                 <span className="relative z-10">{showAll ? "Show Less" : "Explore More Projects"}</span>
                 <div className="absolute inset-0 bg-indigo-600 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-300 ease-in-out z-0" />

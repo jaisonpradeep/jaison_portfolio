@@ -1,194 +1,319 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
-import { Briefcase, Calendar, MapPin } from "lucide-react";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { Briefcase, Calendar, GraduationCap, MapPin, Presentation } from "lucide-react";
 
-interface TimelineItem {
-  role: string;
-  company: string;
+interface Milestone {
   period: string;
+  title: string;
+  organization: string;
   location: string;
-  points: string[];
+  detail: string;
+  kind: "education" | "presentation";
 }
 
-const EXPERIENCE: TimelineItem[] = [
+interface Internship {
+  title: string;
+  organization: string;
+  location: string;
+  details?: string[];
+  current?: boolean;
+}
+
+const MILESTONES: Milestone[] = [
   {
-    role: "Lead AI Engineer & Full Stack Developer",
-    company: "Aura Labs",
-    period: "2024 - Present",
-    location: "Bangalore, India (Remote)",
-    points: [
-      "Leading engineering of autonomous multi-agent pipelines utilizing LangChain and FastAPI to process thousands of daily documents.",
-      "Architected Next.js 15 dashboards with React Server Components, decreasing initial bundle load sizes by 35% and improving Web Vitals scores.",
-      "Integrated secure Model Context Protocol (MCP) servers enabling LLMs to safely query database tables and call localized script functions.",
-    ],
+    period: "2018",
+    title: "Secondary School Leaving Certificate (SSLC)",
+    organization: "Prema Matriculation Higher Secondary School",
+    location: "Tiruppur",
+    detail: "Completed secondary school education.",
+    kind: "education",
   },
   {
-    role: "Senior Full Stack Engineer",
-    company: "Nexus Tech",
-    period: "2022 - 2024",
-    location: "Mumbai, India",
-    points: [
-      "Built scalable microservice architectures using Node.js, Express, and PostgreSQL, handling concurrent traffic peaks of 5k+ requests.",
-      "Designed and deployed Retrieval-Augmented Generation (RAG) models, employing vector chunking strategies and cosine-similarity searches.",
-      "Configured robust CI/CD actions and Dockerized deployments on AWS EC2/ECS, lowering infrastructure costs by 22%.",
-    ],
+    period: "2020",
+    title: "Higher Secondary Certificate (HSC)",
+    organization: "Prema Matriculation Higher Secondary School",
+    location: "Tiruppur",
+    detail: "Completed higher secondary education.",
+    kind: "education",
   },
   {
-    role: "Software Engineer",
-    company: "Synapse Solutions",
-    period: "2020 - 2022",
-    location: "Bangalore, India",
-    points: [
-      "Developed interactive data visualization modules and dashboards using React, Tailwind CSS, and Chart.js.",
-      "Optimized legacy database queries and implemented Redis caching, resulting in a 45% reduction in API response latency.",
-      "Collaborated with UX teams to implement micro-animations and smooth page transitions, boosting user retention metrics by 18%.",
-    ],
+    period: "2020–2023",
+    title: "Bachelor of Computer Applications (BCA)",
+    organization: "Bishop Heber College",
+    location: "Tiruchirappalli",
+    detail: "Completed undergraduate studies in computer applications.",
+    kind: "education",
+  },
+  {
+    period: "2024–2026",
+    title: "Master of Computer Applications (MCA)",
+    organization: "Bishop Heber College",
+    location: "Tiruchirappalli",
+    detail: "Completed postgraduate studies in computer applications.",
+    kind: "education",
+  },
+  {
+    period: "2026",
+    title: "Research Paper Presentation",
+    organization: "ICAISDT 2026 · Bishop Heber College",
+    location: "Tiruchirappalli",
+    detail:
+      "Presented “A Crowdsourcing and AI-Driven Framework for the Hyper-Local Disaster Response and Community Resilience.”",
+    kind: "presentation",
   },
 ];
 
-function TimelineCard({ item, index }: { item: TimelineItem; index: number }) {
-  const isEven = index % 2 === 0;
-
-  return (
-    <div className="relative flex flex-col md:flex-row items-center justify-between mb-16 last:mb-0 w-full">
-      {/* Spacer or Left Column (Desktop) */}
-      <div className={`hidden md:block w-[45%] ${isEven ? "text-right order-1" : "order-2"}`}>
-        {isEven && (
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-end"
-          >
-            <div className="flex items-center gap-2 text-electric-blue font-mono font-bold text-xs uppercase mb-2">
-              <Calendar className="w-3.5 h-3.5" />
-              {item.period}
-            </div>
-            <h3 className="font-display font-bold text-slate-900 text-xl mb-1">{item.role}</h3>
-            <span className="text-sm font-semibold text-slate-500 mb-2">{item.company}</span>
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-              <MapPin className="w-3 h-3" />
-              {item.location}
-            </div>
-          </motion.div>
-        )}
-      </div>
-
-      {/* Center Icon/Node */}
-      <div className="absolute left-4 md:left-1/2 md:-ml-6 flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full bg-white border-2 border-slate-200 shadow-sm z-20 order-2 md:order-1 text-slate-600 transition-colors duration-500 hover:border-electric-blue hover:text-electric-blue">
-        <Briefcase className="w-4 h-4 md:w-5 md:h-5" />
-      </div>
-
-      {/* Right Column (Desktop) */}
-      <div className={`w-full md:w-[45%] pl-14 md:pl-0 ${isEven ? "order-2 md:order-2" : "order-1 md:text-left"}`}>
-        <motion.div
-          initial={{ opacity: 0, x: isEven ? 30 : -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="glass-panel p-6 rounded-3xl"
-        >
-          {/* Mobile Calendar details */}
-          <div className="flex md:hidden items-center gap-1.5 text-electric-blue font-mono font-bold text-[11px] uppercase mb-2">
-            <Calendar className="w-3 h-3" />
-            {item.period}
-          </div>
-          
-          <div className="block md:hidden">
-            <h3 className="font-display font-bold text-slate-900 text-lg">{item.role}</h3>
-            <span className="text-xs font-semibold text-slate-500">{item.company}</span>
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium my-2">
-              <MapPin className="w-3 h-3" />
-              {item.location}
-            </div>
-          </div>
-
-          {!isEven && (
-            <div className="hidden md:block">
-              <div className="flex items-center gap-2 text-electric-blue font-mono font-bold text-xs uppercase mb-2">
-                <Calendar className="w-3.5 h-3.5" />
-                {item.period}
-              </div>
-              <h3 className="font-display font-bold text-slate-900 text-xl mb-1">{item.role}</h3>
-              <span className="text-sm font-semibold text-slate-500 mb-3 block">{item.company}</span>
-            </div>
-          )}
-
-          <ul className="flex flex-col gap-2.5 text-slate-500 text-xs md:text-sm leading-relaxed list-none pl-0">
-            {item.points.map((pt, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0" />
-                <span>{pt}</span>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-      </div>
-    </div>
-  );
-}
+const INTERNSHIPS: Internship[] = [
+  {
+    title: "MERN Stack Developer Intern",
+    organization: "Gateway Software Solutions",
+    location: "Chennai",
+    details: [
+      "Built full-stack applications using MongoDB, Express.js, React.js, and Node.js.",
+      "Developed responsive interfaces and REST APIs with CRUD functionality.",
+      "Worked with Git/GitHub, API integration, and authentication.",
+    ],
+  },
+  {
+    title: "AI/ML & Data Science Intern",
+    organization: "Novitech Software Solutions",
+    location: "Coimbatore",
+    details: [
+      "Performed data preprocessing and exploratory analysis with Python, NumPy, Pandas, and Matplotlib.",
+      "Applied supervised learning and model evaluation techniques with Scikit-learn.",
+    ],
+  },
+  {
+    title: "Intern",
+    organization: "Easy2work India",
+    location: "Adyar, Chennai",
+    current: true,
+  },
+];
 
 export default function Timeline() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end end"],
+    target: timelineRef,
+    offset: ["start 70%", "end 30%"],
   });
-
-  const pathLength = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 25,
+  const timelineProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 28,
     restDelta: 0.001,
   });
 
   return (
     <section
-      ref={containerRef}
       id="timeline"
-      className="relative min-h-screen py-24 md:py-32 w-full bg-pearl overflow-hidden flex items-center"
+      aria-labelledby="timeline-heading"
+      className="relative w-full overflow-hidden bg-pearl py-20 md:py-28"
     >
-      {/* Aurora Ambient blobs */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-[20%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-radial from-purple-100/15 to-transparent blur-3xl" />
-        <div className="absolute bottom-[10%] right-[-15%] w-[45vw] h-[45vw] rounded-full bg-radial from-cyan-100/20 to-transparent blur-3xl animate-float-slow" />
-      </div>
+      <div className="container relative z-10 mx-auto flex w-full flex-col items-center px-6 md:px-12">
+        <header className="mb-14 max-w-3xl text-center md:mb-16">
+          <motion.span
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.4 }}
+            className="mb-4 inline-block font-mono text-sm font-bold uppercase tracking-[0.24em] text-electric-blue md:text-base"
+          >
+            Education & Experience
+          </motion.span>
+          <motion.h2
+            id="timeline-heading"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-5 flex flex-wrap items-baseline justify-center gap-x-3 tracking-tight"
+          >
+            <span className="font-rye text-5xl font-normal uppercase text-slate-900 md:text-7xl">
+              My
+            </span>
+            <span className="bg-gradient-to-r from-electric-blue via-purple-accent to-pink-accent bg-clip-text font-rye text-5xl font-normal text-transparent md:text-7xl">
+              Journey
+            </span>
+          </motion.h2>
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto mb-5 h-px w-24 origin-center bg-gradient-to-r from-transparent via-electric-blue to-transparent"
+          />
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.45, delay: 0.12 }}
+            className="text-base leading-relaxed text-slate-500 md:text-lg"
+          >
+            Academic milestones, research, and hands-on experience that shaped my path in technology.
+          </motion.p>
+        </header>
 
-      <div className="container mx-auto px-6 md:px-12 relative z-10 w-full flex flex-col items-center">
-        {/* Title */}
-        <div className="text-center max-w-2xl mb-24 flex flex-col items-center">
-          <span className="text-xs font-bold uppercase tracking-widest text-electric-blue font-mono mb-4 inline-block">
-            // CAREER TRACK
-          </span>
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-slate-900 font-display mb-4">
-            Professional Experience
-          </h2>
-          <p className="text-slate-500 text-sm md:text-base leading-relaxed">
-            A chronological timeline of roles in full-stack architecture, machine learning integrations, and digital design.
-          </p>
-        </div>
-
-        {/* Timeline Tracks */}
-        <div className="relative w-full max-w-5xl">
-          {/* Vertical Drawing SVG Path Line */}
-          <div className="absolute left-[30px] md:left-1/2 md:-ml-[1.5px] top-4 bottom-4 w-[3px] pointer-events-none z-10 overflow-hidden">
-            {/* Background path line */}
-            <div className="absolute inset-0 w-full h-full bg-slate-200/50 rounded-full" />
-            
-            {/* Dynamic Spring-Drawn path line */}
+        <div ref={timelineRef} className="relative w-full max-w-4xl">
+          <div aria-hidden="true" className="absolute bottom-5 left-[17px] top-5 w-px bg-slate-200 md:left-[19px]">
             <motion.div
-              style={{ scaleY: pathLength, originY: 0 }}
-              className="absolute inset-0 w-full bg-gradient-to-b from-electric-blue via-purple-accent to-pink-accent rounded-full"
+              initial={{ opacity: 0.45 }}
+              animate={
+                prefersReducedMotion
+                  ? { opacity: 0.7 }
+                  : { opacity: [0.35, 0.95, 0.35] }
+              }
+              transition={{
+                duration: 1.8,
+                repeat: prefersReducedMotion ? 0 : Infinity,
+                ease: "easeInOut",
+              }}
+              style={{ scaleY: timelineProgress, transformOrigin: "top" }}
+              className="timeline-progress-glow absolute inset-y-0 -left-[3px] w-[7px] rounded-full bg-gradient-to-b from-electric-blue via-purple-accent to-pink-accent"
+            />
+            <motion.div
+              style={{ scaleY: timelineProgress, transformOrigin: "top" }}
+              className="absolute inset-0 bg-gradient-to-b from-electric-blue via-purple-accent to-pink-accent"
             />
           </div>
 
-          {/* Experience Cards */}
-          <div className="flex flex-col relative w-full">
-            {EXPERIENCE.map((item, idx) => (
-              <TimelineCard key={item.role + idx} item={item} index={idx} />
+          <ol className="m-0 list-none p-0">
+            {MILESTONES.map((item, index) => {
+              const Icon = item.kind === "presentation" ? Presentation : GraduationCap;
+
+              return (
+                <li
+                  key={item.title}
+                  className="relative mb-5 pl-12 last:mb-0 md:pl-16"
+                >
+                  <div
+                    className="absolute left-0 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-electric-blue shadow-sm md:h-10 md:w-10"
+                  >
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ opacity: 0, scale: 0.75 }}
+                      whileInView={{
+                        opacity: [0.15, 0.65, 0.15],
+                        scale: [0.8, 1.35, 0.8],
+                      }}
+                      viewport={{ once: false, amount: 0.2 }}
+                      transition={{
+                        duration: 1.8,
+                        repeat: prefersReducedMotion ? 0 : Infinity,
+                        ease: "easeInOut",
+                        delay: index * 0.12,
+                      }}
+                      className="pointer-events-none absolute -inset-1 -z-10 rounded-full bg-electric-blue/40 blur-md"
+                    />
+                    <Icon className="h-4 w-4 md:h-[18px] md:w-[18px]" aria-hidden="true" />
+                  </div>
+
+                  <motion.article
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true, amount: 0.2, margin: "-40px" }}
+                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    whileHover={{ y: -3 }}
+                    className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm transition-shadow duration-300 hover:shadow-md md:p-6"
+                  >
+                    <motion.div
+                      aria-hidden="true"
+                      initial={{ scaleX: 0 }}
+                      whileInView={{ scaleX: 1 }}
+                      viewport={{ once: true, amount: 0.25, margin: "-40px" }}
+                      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute inset-x-5 top-0 h-0.5 origin-left bg-gradient-to-r from-electric-blue via-purple-accent to-pink-accent md:inset-x-6"
+                    />
+                    <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-electric-blue/10 text-electric-blue"
+                        >
+                          <Icon className="h-[18px] w-[18px]" />
+                        </span>
+                        <h3
+                          className="font-heading text-2xl font-bold leading-snug text-slate-900 md:text-3xl"
+                        >
+                          {item.title}
+                        </h3>
+                      </div>
+                      <span
+                        className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 font-display text-lg font-bold tracking-wide text-slate-600 md:text-xl"
+                      >
+                        <Calendar className="h-4 w-4" aria-hidden="true" />
+                        {item.period}
+                      </span>
+                    </div>
+                    <p
+                      className="text-base font-semibold text-slate-600 md:text-lg"
+                    >
+                      {item.organization}
+                    </p>
+                    <p
+                      className="my-2 flex items-center gap-1.5 text-sm text-slate-400"
+                    >
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {item.location}
+                    </p>
+                    <p
+                      className="text-base leading-relaxed text-slate-500 md:text-lg"
+                    >
+                      {item.detail}
+                    </p>
+                  </motion.article>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="mt-16 w-full max-w-4xl md:mt-20">
+          <div className="mb-7 flex items-center gap-3">
+            <Briefcase className="h-5 w-5 text-electric-blue" aria-hidden="true" />
+            <motion.h3
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.4 }}
+              className="font-heading text-3xl font-bold text-slate-900 md:text-4xl"
+            >
+              Internships
+            </motion.h3>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {INTERNSHIPS.map((internship, index) => (
+              <motion.article
+                key={internship.title}
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.2, margin: "-40px" }}
+                transition={{ duration: 0.4, delay: index * 0.06, ease: "easeOut" }}
+                whileHover={{ y: -3 }}
+                className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm transition-shadow duration-300 hover:shadow-md md:p-6"
+              >
+                <span className="mb-2 block font-mono text-xs font-bold uppercase tracking-widest text-electric-blue md:text-sm">
+                  {internship.current ? "Currently Working" : "Internship"}
+                </span>
+                <h4 className="font-heading text-2xl font-bold text-slate-900 md:text-3xl">{internship.title}</h4>
+                <p className="mt-1 text-base font-semibold text-slate-600 md:text-lg">{internship.organization}</p>
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-400">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                  {internship.location}
+                </p>
+                {internship.details && internship.details.length > 0 && (
+                  <ul className="mt-4 space-y-2 text-base leading-relaxed text-slate-500 md:text-lg">
+                    {internship.details.map((detail) => (
+                      <li key={detail} className="flex items-start gap-2">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-electric-blue/70" />
+                        <span>{detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </motion.article>
             ))}
           </div>
         </div>

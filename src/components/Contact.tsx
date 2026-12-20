@@ -10,12 +10,34 @@ const FADE_DURATION = 1.2; // Cross-fade duration in seconds
 
 /* ─── LoopingVideoBg — Double Buffered Seamless Cross-fading Loop ───────── */
 function LoopingVideoBg() {
+  const [isInView, setIsInView] = useState(false);
+  const parentRef = useRef<HTMLDivElement>(null);
+
   const containerARef = useRef<HTMLDivElement>(null);
   const containerBRef = useRef<HTMLDivElement>(null);
   const videoARef = useRef<HTMLVideoElement>(null);
   const videoBRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
+    const parent = parentRef.current;
+    if (!parent) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { rootMargin: "400px" } // Preload when scrolled close
+    );
+
+    observer.observe(parent);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isInView) return;
+
     const vA = videoARef.current;
     const vB = videoBRef.current;
     const cA = containerARef.current;
@@ -80,45 +102,50 @@ function LoopingVideoBg() {
       vA.pause();
       vB.pause();
     };
-  }, []);
+  }, [isInView]);
 
   return (
-    <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-white">
-      {/* Buffer A */}
-      <div
-        ref={containerARef}
-        className="absolute inset-0 transition-opacity duration-300 ease-in-out"
-        style={{ opacity: 0 }}
-      >
-        <video
-          ref={videoARef}
-          src={VIDEO_URL}
-          muted
-          playsInline
-          className="w-full h-full object-cover"
-        />
-      </div>
+    <div ref={parentRef} className="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-white">
+      {isInView && (
+        <>
+          {/* Buffer A */}
+          <div
+            ref={containerARef}
+            className="absolute inset-0 transition-opacity duration-300 ease-in-out"
+            style={{ opacity: 0 }}
+          >
+            <video
+              ref={videoARef}
+              src={VIDEO_URL}
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+            />
+          </div>
 
-      {/* Buffer B */}
-      <div
-        ref={containerBRef}
-        className="absolute inset-0 transition-opacity duration-300 ease-in-out"
-        style={{ opacity: 0 }}
-      >
-        <video
-          ref={videoBRef}
-          src={VIDEO_URL}
-          muted
-          playsInline
-          className="w-full h-full object-cover"
-        />
-      </div>
+          {/* Buffer B */}
+          <div
+            ref={containerBRef}
+            className="absolute inset-0 transition-opacity duration-300 ease-in-out"
+            style={{ opacity: 0 }}
+          >
+            <video
+              ref={videoBRef}
+              src={VIDEO_URL}
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </>
+      )}
 
       {/* Gradient overlays to blend it into the section layout */}
       <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white pointer-events-none z-10" />
     </div>
   );
 }
+
 
 /* ─── Contact ────────────────────────────────────────────────────────────────── */
 export default function Contact() {
@@ -262,7 +289,7 @@ export default function Contact() {
                 <Magnetic strength={0.15}>
                   <a
                     href="mailto:jaisonpradeep@gmail.com"
-                    className="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-100/60 transition-colors cursor-none group"
+                    className="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-100/60 transition-colors group"
                   >
                     <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform duration-300">
                       <Mail className="w-5 h-5" />
@@ -284,7 +311,7 @@ export default function Contact() {
                     href="https://github.com/Jaison08"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-100/60 transition-colors cursor-none group"
+                    className="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-100/60 transition-colors group"
                   >
                     <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-800 group-hover:scale-110 transition-transform duration-300">
                       <Github className="w-5 h-5" />
@@ -306,7 +333,7 @@ export default function Contact() {
                     href="https://www.linkedin.com/in/jaison-pradeep-42bb01224/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-100/60 transition-colors cursor-none group"
+                    className="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-100/60 transition-colors group"
                   >
                     <div className="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 group-hover:scale-110 transition-transform duration-300">
                       <Linkedin className="w-5 h-5" />
@@ -355,7 +382,7 @@ export default function Contact() {
                 </p>
                 <button
                   onClick={() => setStatus("idle")}
-                  className="px-6 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase text-slate-800 border border-slate-200 hover:bg-slate-50 cursor-none"
+                  className="px-6 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase text-slate-800 border border-slate-200 hover:bg-slate-50"
                 >
                   Send Another Message
                 </button>
@@ -373,46 +400,49 @@ export default function Contact() {
                   <div className="flex flex-col gap-6">
                     {/* Name input */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-mono tracking-wider text-slate-400 font-bold uppercase">
+                      <label htmlFor="contact-name" className="text-[10px] font-mono tracking-wider text-slate-400 font-bold uppercase">
                         Your Name
                       </label>
                       <input
+                        id="contact-name"
                         type="text"
                         required
                         value={formState.name}
                         onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                         placeholder="John Doe"
-                        className="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50/30 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition-colors text-sm cursor-none"
+                        className="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50/30 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition-colors text-sm"
                       />
                     </div>
 
                     {/* Email input */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-mono tracking-wider text-slate-400 font-bold uppercase">
+                      <label htmlFor="contact-email" className="text-[10px] font-mono tracking-wider text-slate-400 font-bold uppercase">
                         Your Email
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
                         value={formState.email}
                         onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                         placeholder="john@example.com"
-                        className="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50/30 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition-colors text-sm cursor-none"
+                        className="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50/30 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition-colors text-sm"
                       />
                     </div>
 
                     {/* Message input */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-mono tracking-wider text-slate-400 font-bold uppercase">
+                      <label htmlFor="contact-message" className="text-[10px] font-mono tracking-wider text-slate-400 font-bold uppercase">
                         Message
                       </label>
                       <textarea
+                        id="contact-message"
                         required
                         rows={4}
                         value={formState.message}
                         onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                         placeholder="Let's discuss how we can build your intelligent systems..."
-                        className="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50/30 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition-colors text-sm resize-none cursor-none"
+                        className="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50/30 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition-colors text-sm resize-none"
                       />
                     </div>
                   </div>
@@ -429,7 +459,7 @@ export default function Contact() {
                     <button
                       type="submit"
                       disabled={status === "submitting"}
-                      className="w-full py-4.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-slate-950 hover:bg-slate-900 transition-colors cursor-none flex items-center justify-center gap-2.5 shadow-md shadow-slate-950/10 disabled:opacity-50"
+                      className="w-full py-4.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white bg-slate-950 hover:bg-slate-900 transition-colors flex items-center justify-center gap-2.5 shadow-md shadow-slate-950/10 disabled:opacity-50"
                     >
                       {status === "submitting" ? (
                         <>

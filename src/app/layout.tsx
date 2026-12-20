@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Outfit, Space_Grotesk, Barlow_Condensed, Playfair_Display } from "next/font/google";
+import { Outfit, Space_Grotesk, Barlow_Condensed, Playfair_Display, Rye } from "next/font/google";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
-import CustomCursor from "@/components/CustomCursor";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -28,6 +27,12 @@ const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
+});
+
+const rye = Rye({
+  variable: "--font-rye",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -68,14 +73,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${spaceGrotesk.variable} ${barlowCondensed.variable} ${playfairDisplay.variable}`}
+      className={`${outfit.variable} ${spaceGrotesk.variable} ${barlowCondensed.variable} ${playfairDisplay.variable} ${rye.variable}`}
+      suppressHydrationWarning
     >
       <body className="font-sans antialiased text-slate-900 bg-white min-h-screen" suppressHydrationWarning>
         {/* Unified Smooth Scrolling Context Wrapper */}
         <SmoothScrollProvider>
-          {/* Custom Trail Cursor */}
-          <CustomCursor />
-          
           {children}
         </SmoothScrollProvider>
       </body>

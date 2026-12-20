@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import { motion, useTransform, useMotionValue, useSpring } from "framer-motion";
 import { Layers, Database, Cpu, Brain, Terminal, FileCode, CheckCircle2 } from "lucide-react";
 import { ShineBorder } from "./ui/ShineBorder";
 
@@ -63,7 +63,7 @@ function TiltCard({
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="relative w-full aspect-[4/5] rounded-[36px] p-[1px] bg-gradient-to-br from-slate-200/50 via-transparent to-slate-200/30 shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/30 flex overflow-hidden cursor-none"
+      className="relative w-full aspect-[4/5] rounded-[36px] p-[1px] bg-gradient-to-br from-slate-200/50 via-transparent to-slate-200/30 shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/30 flex overflow-hidden"
       style={{
         perspective: "1000px",
       }}
@@ -83,6 +83,9 @@ function TiltCard({
           rotateY,
           scale,
           transformStyle: "preserve-3d",
+          backgroundColor: "rgba(255, 255, 255, 0.9)",
+          backdropFilter: "none",
+          WebkitBackdropFilter: "none",
         }}
       >
         {/* Glowing floating blob inside card */}
@@ -106,32 +109,6 @@ function TiltCard({
         <div className="z-10 h-full flex flex-col justify-between" style={{ transform: "translateZ(30px)" }}>
           {children}
         </div>
-      </motion.div>
-    </div>
-  );
-}
-
-// Column Parallax Component to simulate smooth Lenis scroll layout offsets
-function ScrollParallaxCol({ children, index }: { children: React.ReactNode; index: number }) {
-  const trackerRef = useRef<HTMLDivElement>(null);
-  
-  // Track scroll position of the static container relative to viewport
-  const { scrollYProgress } = useScroll({
-    target: trackerRef,
-    offset: ["start end", "end start"],
-  });
-
-  // Vertical offset values based on column index
-  // Col 0 (Frontend) slides up slightly, Col 1 (Backend) is static, Col 2 (AI) slides down slightly
-  const y = useTransform(scrollYProgress, [0, 1], [30 * (index - 1), -30 * (index - 1)]);
-
-  return (
-    <div ref={trackerRef} className="w-full">
-      <motion.div
-        style={{ y }}
-        className="w-full flex justify-center"
-      >
-        {children}
       </motion.div>
     </div>
   );
@@ -207,7 +184,7 @@ export default function Skills() {
                       textShadow: "0 0 25px rgba(6,182,212,0.8)",
                     }}
                     transition={{ type: "spring", stiffness: 450, damping: 12 }}
-                    className="inline-block transition-colors duration-150 cursor-none origin-center"
+                    className="inline-block transition-colors duration-150 origin-center"
                   >
                     {char}
                   </motion.span>
@@ -220,61 +197,60 @@ export default function Skills() {
           </p>
         </div>
 
-        {/* 3D Cards Grid (align-start prevents grid row stretching to enable parallax) */}
+        {/* 3D Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl items-start">
           {CATEGORIES.map((cat, idx) => (
-            <ScrollParallaxCol key={cat.title} index={idx}>
-              <motion.div
-                initial={{ opacity: 0, y: 80, rotateX: 10 }}
-                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-                viewport={{ once: false, margin: "-80px" }}
-                transition={{ duration: 1.0, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full"
-                style={{ transformStyle: "preserve-3d" }}
-              >
-                <TiltCard accentColor={cat.accent}>
-                  {/* Header */}
-                  <div className="flex flex-col items-start gap-4">
-                    <div className="w-12 h-12 rounded-2xl glass-panel flex items-center justify-center border border-slate-100">
-                      {cat.icon}
-                    </div>
-                    <div>
-                      <h3 className="font-display font-black text-3xl text-slate-900 leading-[0.95]">
-                        {cat.title}
-                      </h3>
-                      <p className="text-xs text-slate-400 font-medium tracking-wider uppercase mt-1">
-                        {cat.subtitle}
-                      </p>
-                    </div>
+            <motion.div
+              key={cat.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.65, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full"
+              style={{ transformStyle: "preserve-3d" }}
+            >
+              <TiltCard accentColor={cat.accent}>
+                {/* Header */}
+                <div className="flex flex-col items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl glass-panel flex items-center justify-center border border-slate-100">
+                    {cat.icon}
                   </div>
+                  <div>
+                    <h3 className="font-display font-black text-3xl text-slate-900 leading-[0.95]">
+                      {cat.title}
+                    </h3>
+                    <p className="text-xs text-slate-400 font-medium tracking-wider uppercase mt-1">
+                      {cat.subtitle}
+                    </p>
+                  </div>
+                </div>
 
-                  {/* Tech list items with premium micro-interactions */}
-                  <div className="flex flex-col gap-5 my-8">
-                    {cat.techs.map((tech) => (
-                      <div key={tech.name} className="flex items-start gap-3 group/item cursor-none">
-                        <div className="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center text-emerald-accent group-hover/item:scale-125 group-hover/item:rotate-12 transition-transform duration-300">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                        </div>
-                        <div className="flex flex-col group-hover/item:translate-x-1.5 transition-transform duration-300">
-                          <h4 className="text-sm font-semibold text-slate-800 tracking-tight transition-colors duration-200 group-hover/item:text-cyan-600">
-                            {tech.name}
-                          </h4>
-                          <p className="text-[11px] text-slate-500 leading-snug mt-0.5 group-hover/item:text-slate-700 transition-colors duration-200">
-                            {tech.desc}
-                          </p>
-                        </div>
+                {/* Tech list items with premium micro-interactions */}
+                <div className="flex flex-col gap-5 my-8">
+                  {cat.techs.map((tech) => (
+                    <div key={tech.name} className="flex items-start gap-3 group/item">
+                      <div className="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center text-emerald-accent group-hover/item:scale-125 group-hover/item:rotate-12 transition-transform duration-300">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                       </div>
-                    ))}
-                  </div>
+                      <div className="flex flex-col group-hover/item:translate-x-1.5 transition-transform duration-300">
+                        <h4 className="text-sm font-semibold text-slate-800 tracking-tight transition-colors duration-200 group-hover/item:text-cyan-600">
+                          {tech.name}
+                        </h4>
+                        <p className="text-[11px] text-slate-500 leading-snug mt-0.5 group-hover/item:text-slate-700 transition-colors duration-200">
+                          {tech.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
 
-                  {/* Footer status */}
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold tracking-wider text-slate-400 uppercase border-t border-slate-100 pt-4 mt-auto">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Enterprise Ready
-                  </div>
-                </TiltCard>
-              </motion.div>
-            </ScrollParallaxCol>
+                {/* Footer status */}
+                <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold tracking-wider text-slate-400 uppercase border-t border-slate-100 pt-4 mt-auto">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Enterprise Ready
+                </div>
+              </TiltCard>
+            </motion.div>
           ))}
         </div>
       </div>

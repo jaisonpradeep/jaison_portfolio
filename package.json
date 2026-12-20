@@ -40,5 +40,10 @@
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@react-three/rapier": {
+      "@dimforge/rapier3d-compat": "0.20.0"
+    }
   }
 }

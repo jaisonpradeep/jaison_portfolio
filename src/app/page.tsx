@@ -1,8 +1,10 @@
 import React from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import CircularGallery from "@/components/CircularGallery";
-import ScrollStory from "@/components/ScrollStory";
+import CircularGallery from "@/components/CircularGalleryWrapper";
+
+
+
 import About from "@/components/About";
 import Skills from "@/components/Skills";
 import InfiniteMarquee from "@/components/InfiniteMarquee";
@@ -33,7 +35,7 @@ export default function Home() {
         <Hero />
 
         {/* Circular Gallery Showcase */}
-        <section className="w-full h-96 md:h-[500px] lg:h-[600px] bg-white">
+        <section id="gallery" className="w-full h-96 md:h-[500px] lg:h-[600px] bg-white">
           <CircularGallery
             items={galleryItems}
             bend={3}
@@ -45,11 +47,11 @@ export default function Home() {
           />
         </section>
 
-        {/* GSAP Scroll Story Pinned Component */}
-        <ScrollStory />
-
         {/* About Grid and Counters */}
         <About />
+
+        {/* Education and experience timeline */}
+        <Timeline />
 
         {/* Interactive 3D Skills Categories */}
         <Skills />
@@ -59,9 +61,6 @@ export default function Home() {
 
         {/* Alternating Projects Showcase */}
         <Projects />
-
-        {/* SVG Drawing Experience Timeline */}
-        {/* <Timeline /> */}
 
         {/* Glass Form Contact Section */}
         <Contact />

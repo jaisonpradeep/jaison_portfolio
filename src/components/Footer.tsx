@@ -31,7 +31,7 @@ export default function Footer() {
         <Magnetic strength={0.3} range={45}>
           <button
             onClick={() => scrollTo("#home")}
-            className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:border-slate-800 hover:text-slate-800 transition-colors focus:outline-none cursor-none shadow-sm"
+            className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:border-slate-800 hover:text-slate-800 transition-colors focus:outline-none shadow-sm"
             aria-label="Scroll back to top"
           >
             <ArrowUp className="w-4 h-4" />

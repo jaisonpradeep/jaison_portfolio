@@ -20,19 +20,6 @@ export function ShineBorder({
     if (!container) return;
 
     const gradient = shineColor.join(", ");
-    const styleSheet = document.createElement("style");
-    const keyframes = `
-      @keyframes shine {
-        0% {
-          background-position: 0% 0%;
-        }
-        100% {
-          background-position: 200% 0%;
-        }
-      }
-    `;
-    styleSheet.textContent = keyframes;
-    document.head.appendChild(styleSheet);
 
     container.style.setProperty(
       "--border-radius",
@@ -40,10 +27,6 @@ export function ShineBorder({
     );
     container.style.setProperty("--border-width", `${borderWidth}px`);
     container.style.setProperty("--shine-color", gradient);
-
-    return () => {
-      document.head.removeChild(styleSheet);
-    };
   }, [shineColor, borderRadius, borderWidth]);
 
   return (

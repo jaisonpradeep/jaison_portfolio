@@ -36,7 +36,8 @@ export default function Lanyard({
   backImage = '',
   imageFit = 'cover',
   lanyardImage = '',
-  lanyardWidth = 1
+  lanyardWidth = 1,
+  compact = false
 }) {
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
 
@@ -65,6 +66,7 @@ export default function Lanyard({
             imageFit={imageFit}
             lanyardImage={lanyardImage}
             lanyardWidth={lanyardWidth}
+            compact={compact}
           />
         </Physics>
         <Environment blur={0.75}>
@@ -112,7 +114,8 @@ function Band({
   backImage = null,
   imageFit = 'cover',
   lanyardImage = null,
-  lanyardWidth = 1
+  lanyardWidth = 1,
+  compact = false
 }) {
   const band = useRef(),
     fixed = useRef(),
@@ -121,18 +124,17 @@ function Band({
     j3 = useRef(),
     card = useRef();
   const vec = new THREE.Vector3(),
-    ang = new THREE.Vector3(),
-    rot = new THREE.Vector3(),
     dir = new THREE.Vector3();
   const segmentProps = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 4, linearDamping: 4 };
   const anchorPosition = useMemo(() => {
+    if (compact) return [0, 3.5, 0];
     if (typeof window === 'undefined') return [3.4, 5.2, 0];
     const w = window.innerWidth;
     if (w < 640) return [0, 5.2, 0];
     if (w < 1024) return [1.2, 5.2, 0];
     if (w < 1280) return [2.2, 5.2, 0];
     return [3.4, 5.2, 0];
-  }, [isMobile]);
+  }, [isMobile, compact]);
   const { nodes, materials } = useGLTF(cardGLB);
   const texture = useTexture(lanyardImage || lanyard);
   // useTexture must be called unconditionally; use a blank pixel when an image
@@ -191,7 +193,6 @@ function Band({
       new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()])
   );
   const [dragged, drag] = useState(false);
-  const [hovered, hover] = useState(false);
 
   useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 0.45]);
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 0.45]);
@@ -200,13 +201,6 @@ function Band({
     [0, 0, 0],
     [0, 2.13, 0]
   ]);
-
-  useEffect(() => {
-    if (hovered) {
-      document.body.style.cursor = dragged ? 'grabbing' : 'grab';
-      return () => void (document.body.style.cursor = 'auto');
-    }
-  }, [hovered, dragged]);
 
   useFrame((state, delta) => {
     if (dragged) {
@@ -252,13 +246,6 @@ function Band({
         }
       }
 
-      const card_ang = card.current?.angvel();
-      const card_rot = card.current?.rotation();
-      if (isValidVector(card_ang) && isValidVector(card_rot)) {
-        ang.copy(card_ang);
-        rot.copy(card_rot);
-        card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
-      }
     }
   });
 
@@ -278,13 +265,17 @@ function Band({
         <RigidBody position={[0.75, 0, 0]} ref={j3} {...segmentProps}>
           <BallCollider args={[0.1]} />
         </RigidBody>
-        <RigidBody position={[1.0, 0, 0]} ref={card} {...segmentProps} type={dragged ? 'kinematicPosition' : 'dynamic'}>
+        <RigidBody
+          position={[1.0, 0, 0]}
+          ref={card}
+          {...segmentProps}
+          type={dragged ? 'kinematicPosition' : 'dynamic'}
+          enabledRotations={[false, false, false]}
+        >
           <CuboidCollider args={[1.14, 1.6, 0.01]} />
           <group
             scale={3.2}
             position={[0, -1.7, 0.08]}
-            onPointerOver={() => hover(true)}
-            onPointerOut={() => hover(false)}
             onPointerUp={e => (e.target.releasePointerCapture(e.pointerId), drag(false))}
             onPointerDown={e => (
               e.target.setPointerCapture(e.pointerId),

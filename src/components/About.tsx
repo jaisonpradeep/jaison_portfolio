@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import Image from "next/image";
 import {
   motion,
   useScroll,
@@ -10,7 +11,45 @@ import {
 import CurvedLoop from "./CurvedLoop";
 import TextType from "./TextType";
 import ScrollVelocity from "./ScrollVelocity";
-import Lanyard from "./Lanyard";
+
+function HangingProfileCard({ className = "" }: { className?: string }) {
+  return (
+    <motion.div
+      animate={{ rotate: [-2, 2, -2] }}
+      transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+      drag
+      dragConstraints={{ top: -100, right: 32, bottom: 100, left: -32 }}
+      dragElastic={0.3}
+      dragSnapToOrigin
+      dragTransition={{ bounceStiffness: 300, bounceDamping: 18 }}
+      whileDrag={{ scale: 1.04 }}
+      style={{ transformOrigin: "50% 0%", touchAction: "none" }}
+      className={`flex w-fit flex-col items-center ${className}`}
+      aria-label="Jaison Pradeep profile card"
+    >
+      <div className="h-20 w-6 rounded-t-md bg-gradient-to-r from-slate-700 via-slate-500 to-slate-800 shadow-inner" />
+      <div className="-mt-1 mb-1 h-5 w-12 rounded-md border border-slate-400 bg-slate-200 shadow-sm" />
+      <div className="w-[300px] max-w-[calc(100vw-3rem)] rounded-2xl border border-white/80 bg-white/95 p-2 shadow-[0_20px_50px_rgba(15,23,42,0.28)]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-200">
+          <Image
+            src="/images/profile.jpg"
+            alt="Portrait of Jaison Pradeep"
+            fill
+            sizes="(max-width: 480px) calc(100vw - 3rem), 300px"
+            loading="eager"
+            unoptimized
+            draggable={false}
+            className="object-cover"
+          />
+        </div>
+        <div className="px-2 pb-1 pt-2 text-center">
+          <p className="font-mono text-xs font-bold tracking-widest text-slate-800">JAISON PRADEEP</p>
+          <p className="mt-0.5 font-mono text-[9px] tracking-wide text-slate-500">FULL STACK DEVELOPER</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 /* ─── WordReveal Component ─────────────────────────────────────────────────── */
 function WordReveal({ text, className = "" }: { text: string; className?: string }) {
@@ -55,10 +94,33 @@ function WordReveal({ text, className = "" }: { text: string; className?: string
 /* ─── About ──────────────────────────────────────────────────────────────────── */
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [mounted, setMounted] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [isWideScreen, setIsWideScreen] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches
+  );
 
   useEffect(() => {
-    setMounted(true);
+    const desktopQuery = window.matchMedia("(min-width: 1280px)");
+    const updateScreenSize = () => setIsWideScreen(desktopQuery.matches);
+    desktopQuery.addEventListener("change", updateScreenSize);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true);
+        }
+      },
+      { rootMargin: "200px" } // Load early before scroll in
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+      desktopQuery.removeEventListener("change", updateScreenSize);
+    };
   }, []);
 
   /* Scroll progress across the full section lifetime */
@@ -103,19 +165,9 @@ export default function About() {
         <div className="absolute bottom-[20%] left-[-15%] w-[55vw] h-[55vw] rounded-full bg-radial from-purple-100/30 to-transparent blur-3xl" />
       </div>
 
-      {/* Interactive 3D Lanyard Card hanging in the top right */}
-      <div className="absolute inset-0 w-full h-full z-30 hidden xl:block pointer-events-none">
-        {mounted && (
-          <Lanyard
-            position={[0, 0, 27]}
-            gravity={[0, -40, 0]}
-            frontImage="/images/profile.jpg"
-            backImage="/images/profile.jpg"
-            imageFit="cover"
-            lanyardWidth={0.8}
-          />
-        )}
-      </div>
+      {isInView && isWideScreen && (
+        <HangingProfileCard className="absolute right-12 top-[130px] z-50 hidden xl:flex" />
+      )}
 
       {/* ── Curved Loop Heading (full-bleed) ──────────────────────────────── */}
       <div style={{ width: '100vw', marginLeft: 'calc(-50vw + 50%)', position: 'relative', zIndex: 10 }}>
@@ -167,17 +219,9 @@ export default function About() {
             <span className="inline-block w-8 h-px bg-slate-400 flex-shrink-0" />
           </div>
 
-          {/* 3D Lanyard Card for mobile/tablet (visible on screen sizes under xl) */}
-          <div className="w-full max-w-[360px] h-[480px] mx-auto lg:mx-0 mb-8 xl:hidden relative pointer-events-auto">
-            {mounted && (
-              <Lanyard
-                position={[0, 0, 18]}
-                gravity={[0, -40, 0]}
-                frontImage="/images/profile.jpg"
-                backImage="/images/profile.jpg"
-                imageFit="cover"
-                lanyardWidth={0.8}
-              />
+          <div className="w-full max-w-[400px] h-[540px] mx-auto lg:mx-0 mb-8 xl:hidden relative">
+            {isInView && !isWideScreen && (
+              <HangingProfileCard className="relative mx-auto" />
             )}
           </div>
 
@@ -227,7 +271,7 @@ export default function About() {
                 scale: 1.015,
                 transition: { type: "spring", stiffness: 400, damping: 20 }
               }}
-              className="bg-slate-100/40 border border-slate-200/50 p-4 rounded-xl flex flex-col justify-center min-h-[90px] sm:min-h-[110px] shadow-sm hover:shadow-[0_12px_24px_rgba(6,182,212,0.06)] hover:border-cyan-300/60 hover:bg-white transition-all duration-300 group relative overflow-hidden cursor-none"
+              className="bg-slate-100/40 border border-slate-200/50 p-4 rounded-xl flex flex-col justify-center min-h-[90px] sm:min-h-[110px] shadow-sm hover:shadow-[0_12px_24px_rgba(6,182,212,0.06)] hover:border-cyan-300/60 hover:bg-white transition-all duration-300 group relative overflow-hidden"
             >
               {/* Soft light cyan radial glow on hover inside the card */}
               <div className="absolute inset-0 bg-radial from-cyan-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />

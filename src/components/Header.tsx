@@ -82,6 +82,7 @@ export default function Header() {
           <Magnetic strength={0.25} range={50}>
             <button
               onClick={() => handleNavClick("#home")}
+              aria-label="Go to Jaison Pradeep Home"
               className={`flex items-center text-xl font-bold tracking-tight focus:outline-none transition-colors duration-300 ${
                 isScrolled ? "text-white" : "text-slate-900"
               }`}
@@ -114,7 +115,8 @@ export default function Header() {
             <Magnetic strength={0.3} range={55}>
               <button
                 onClick={() => handleNavClick("#contact")}
-                className={`group relative inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-none cursor-none bg-transparent hover:bg-transparent ${
+                aria-label="Get in touch (Scroll to contact section)"
+                className={`group relative inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-none bg-transparent hover:bg-transparent ${
                   isScrolled ? "text-white" : "text-slate-900"
                 }`}
               >

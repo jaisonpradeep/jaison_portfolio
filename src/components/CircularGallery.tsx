@@ -398,7 +398,9 @@ class App {
   geometry: any;
   mediasImages: any;
   medias: any;
-  raf: any;
+  raf: number | null = null;
+  isVisible = false;
+  visibilityObserver: IntersectionObserver | null = null;
   boundOnResize: any;
   boundOnWheel: any;
   boundOnTouchDown: any;
@@ -429,8 +431,8 @@ class App {
     this.onResize();
     this.createGeometry();
     this.createMedias(items, bend, textColor, borderRadius, font);
-    this.update();
     this.addEventListeners();
+    this.observeVisibility();
   }
   createRenderer() {
     this.renderer = new Renderer({
@@ -561,7 +563,12 @@ class App {
       this.medias.forEach(media => media.onResize({ screen: this.screen, viewport: this.viewport }));
     }
   }
-  update() {
+  update = () => {
+    if (!this.isVisible) {
+      this.raf = null;
+      return;
+    }
+
     this.scroll.current = lerp(this.scroll.current, this.scroll.target, this.scroll.ease);
     const direction = this.scroll.current > this.scroll.last ? 'right' : 'left';
     if (this.medias) {
@@ -569,7 +576,27 @@ class App {
     }
     this.renderer.render({ scene: this.scene, camera: this.camera });
     this.scroll.last = this.scroll.current;
-    this.raf = window.requestAnimationFrame(this.update.bind(this));
+    this.raf = window.requestAnimationFrame(this.update);
+  };
+  observeVisibility() {
+    if (typeof IntersectionObserver === 'undefined') {
+      this.isVisible = true;
+      this.raf = window.requestAnimationFrame(this.update);
+      return;
+    }
+
+    this.visibilityObserver = new IntersectionObserver(([entry]) => {
+      this.isVisible = entry.isIntersecting;
+      if (this.isVisible) {
+        if (this.raf === null) {
+          this.raf = window.requestAnimationFrame(this.update);
+        }
+      } else if (this.raf !== null) {
+        window.cancelAnimationFrame(this.raf);
+        this.raf = null;
+      }
+    }, { rootMargin: '100px 0px' });
+    this.visibilityObserver.observe(this.container);
   }
   addEventListeners() {
     this.boundOnResize = this.onResize.bind(this);
@@ -593,7 +620,9 @@ class App {
     window.addEventListener('touchend', this.boundOnTouchUp);
   }
   destroy() {
-    window.cancelAnimationFrame(this.raf);
+    this.visibilityObserver?.disconnect();
+    if (this.raf !== null) window.cancelAnimationFrame(this.raf);
+    this.raf = null;
     window.removeEventListener('resize', this.boundOnResize);
     if (this.container) {
       this.container.removeEventListener('mousewheel', this.boundOnWheel);

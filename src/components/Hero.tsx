@@ -8,7 +8,7 @@ import {
   useSpring,
 } from "framer-motion";
 import { useLenis } from "./SmoothScrollProvider";
-import { Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Download, Sparkles, Volume2, VolumeX } from "lucide-react";
 import Magnetic from "./Magnetic";
 
 export default function Hero() {
@@ -84,12 +84,23 @@ export default function Hero() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-6 sm:mb-8 font-sans text-sm sm:text-base md:text-lg lg:text-xl leading-relaxed text-white/70"
+            className="mb-4 sm:mb-5 font-sans text-sm sm:text-base md:text-lg lg:text-xl leading-relaxed text-white/70"
           >
             Full Stack Developer <span className="text-white/30">•</span> AI Engineer{" "}
             <span className="text-white/30">•</span> Building Intelligent Systems with modern
             LLMs, agents, and highly-animated frontends.
           </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.58, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-6 sm:mb-8 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-300/30 bg-black/25 px-4 py-2 text-center font-sans text-xs font-medium leading-relaxed text-white/90 shadow-sm sm:text-sm"
+            style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+          >
+            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" />
+            <span>Currently Working as an Intern in Easy2work India · Adyar, Chennai</span>
+          </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -100,7 +111,8 @@ export default function Hero() {
             <Magnetic strength={0.25} range={50}>
               <button
                 onClick={() => scrollTo("#projects")}
-                className="pointer-events-auto flex cursor-none items-center gap-2 rounded-full border border-white/25 bg-white/15 px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-white/25"
+                aria-label="View Projects"
+                className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-white/25"
                 style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
               >
                 View Works
@@ -110,10 +122,26 @@ export default function Hero() {
             <Magnetic strength={0.2} range={40}>
               <button
                 onClick={() => scrollTo("#contact")}
-                className="pointer-events-auto cursor-none rounded-full bg-white/90 px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-900 transition-colors hover:bg-white"
+                aria-label="Get in Touch"
+                className="pointer-events-auto rounded-full bg-white/90 px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-900 transition-colors hover:bg-white"
               >
                 Get in Touch
               </button>
+            </Magnetic>
+
+            <Magnetic strength={0.2} range={40}>
+              <a
+                href="/D_JaisonPradeep.pdf"
+                download="D_JaisonPradeep.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Download my Resume"
+                className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-black/35"
+                style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+              >
+                <Download className="h-4 w-4" />
+                Download my Resume
+              </a>
             </Magnetic>
           </motion.div>
 
@@ -137,11 +165,12 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2, duration: 0.8 }}
-        className="absolute bottom-4 sm:bottom-6 md:bottom-8 left-1/2 z-50 flex -translate-x-1/2 cursor-none flex-col items-center gap-2"
+        className="absolute bottom-4 sm:bottom-6 md:bottom-8 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2"
       >
         <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest text-white/50">Scroll Down</span>
         <button
-          onClick={() => scrollTo("#scroll-story")}
+          onClick={() => scrollTo("#gallery")}
+          aria-label="Scroll Down"
           className="flex h-10 sm:h-12 w-8 justify-center rounded-full border border-white/30 p-2 transition-colors hover:border-white/70"
         >
           <motion.div
@@ -154,7 +183,8 @@ export default function Hero() {
 
       <button
         onClick={handleAudioToggle}
-        className="absolute top-4 sm:top-6 md:top-8 right-4 sm:right-6 md:right-8 z-50 pointer-events-auto flex items-center justify-center h-9 sm:h-10 w-9 sm:w-10 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors cursor-none"
+        aria-label={isMuted ? "Unmute audio" : "Mute audio"}
+        className="absolute top-4 sm:top-6 md:top-8 right-4 sm:right-6 md:right-8 z-50 pointer-events-auto flex items-center justify-center h-9 sm:h-10 w-9 sm:w-10 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-colors"
         style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
         title={isMuted ? "Unmute audio" : "Mute audio"}
       >

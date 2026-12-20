@@ -3,11 +3,6 @@
 import React, { createContext, useContext, useEffect, useRef } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 interface SmoothScrollContextType {
   lenis: Lenis | null;
@@ -32,17 +27,16 @@ export default function SmoothScrollProvider({
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    /* ── 1. Create Lenis with tuned production settings ──────────────── */
+    /* ── 1. Create responsive smooth scrolling ───────────────────────── */
     const lenis = new Lenis({
-      duration: 1.5,                                            // Recommended sweet spot
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Expo ease-out
+      lerp: 0.14,
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.8,   // Less aggressive — feels more controlled
-      touchMultiplier: 1.5,   // Natural on mobile
+      wheelMultiplier: 1,
+      touchMultiplier: 1.5,
       infinite: false,
-      autoRaf: false,         // We drive via gsap.ticker
+      autoRaf: false,
     });
 
     lenisRef.current = lenis;
@@ -55,25 +49,6 @@ export default function SmoothScrollProvider({
 
     // Prevent gsap lag smoothing from fighting Lenis easing
     gsap.ticker.lagSmoothing(0);
-
-    /* ── 3. Keep GSAP ScrollTrigger in sync ──────────────────────── */
-    lenis.on("scroll", () => {
-      ScrollTrigger.update();
-    });
-
-    ScrollTrigger.scrollerProxy(document.documentElement, {
-      scrollTop(value?: number) {
-        if (arguments.length && value !== undefined) {
-          lenis.scrollTo(value, { immediate: true });
-        }
-        return lenis.scroll;
-      },
-      getBoundingClientRect() {
-        return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
-      },
-    });
-
-    ScrollTrigger.refresh();
 
     return () => {
       gsap.ticker.remove(tick);  // Remove same reference — was broken before
@@ -89,7 +64,7 @@ export default function SmoothScrollProvider({
   ) => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(target as any, {
-        duration: 1.8,
+        duration: 0.9,
         easing: (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
         ...options,
       });

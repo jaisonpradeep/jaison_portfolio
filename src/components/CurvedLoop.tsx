@@ -28,7 +28,6 @@ const CurvedLoop: React.FC<CurvedLoopProps> = ({
 
   const measureRef = useRef<SVGTextElement>(null);
   const textPathRef = useRef<SVGTextPathElement>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
   const [spacing, setSpacing] = useState(0);
   const uid = useId();
   const pathId = `curve-${uid}`;
@@ -95,7 +94,6 @@ const CurvedLoop: React.FC<CurvedLoopProps> = ({
     lastXRef.current = e.clientX;
     velRef.current = 0;
     e.currentTarget.setPointerCapture(e.pointerId);
-    if (wrapperRef.current) wrapperRef.current.style.cursor = 'grabbing';
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -116,14 +114,12 @@ const CurvedLoop: React.FC<CurvedLoopProps> = ({
     if (!interactive) return;
     dragRef.current = false;
     dirRef.current = velRef.current > 0 ? 'right' : 'left';
-    if (wrapperRef.current) wrapperRef.current.style.cursor = 'grab';
   };
 
   return (
     <div
-      ref={wrapperRef}
       className="curved-loop-jacket"
-      style={{ visibility: ready ? 'visible' : 'hidden', cursor: interactive ? 'grab' : 'auto' }}
+      style={{ visibility: ready ? 'visible' : 'hidden' }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}

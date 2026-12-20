@@ -100,6 +100,14 @@
       transform: translateX(0%);
     }
   }
+  @keyframes shine {
+    0% {
+      background-position: 0% 0%;
+    }
+    100% {
+      background-position: 200% 0%;
+    }
+  }
 }
 
 :root {
@@ -130,20 +138,12 @@ html {
   -webkit-backface-visibility: hidden;
 }
 
-/* ── CSS Containment — limits layout recalc to each section ─────────────
-   "contain: layout paint" tells the browser this section's layout changes
-   won't affect anything outside it, enabling per-section paint optimization.
-   NOTE: Don't add "style" containment — it breaks CSS custom property inheritance.
-   NOTE: #scroll-story is EXCLUDED — contain breaks GSAP pin (pinned element
-   needs to escape its containing block to become position:fixed).
-───────────────────────────────────────────────────────────────────────────── */
-section:not(#scroll-story) {
+/* Contain section layout and painting to reduce cross-section recalculation. */
+section {
   contain: layout paint;
 }
 
-/* ── Hardware acceleration for all sections (GPU compositor layer) ──────── */
-/* #scroll-story excluded — translate3d creates a new containing block which
-   prevents GSAP from pinning the inner container via position:fixed */
+/* Hardware acceleration for the primary animated sections. */
 #home, #about, #skills, #projects, #contact {
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
@@ -173,14 +173,13 @@ section:not(#scroll-story) {
   font-family: var(--font-playfair), serif;
 }
 
-/* Custom Cursor Hide default on Desktop */
-@media (min-width: 1024px) {
-  body {
-    cursor: none;
-  }
-  a, button, [role="button"], input, textarea, select {
-    cursor: none;
-  }
+.font-rye {
+  font-family: var(--font-rye), serif;
+  font-style: normal;
+}
+
+.timeline-progress-glow {
+  filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.75));
 }
 
 /* Grainy noise texture overlay */
@@ -272,5 +271,12 @@ section:not(#scroll-story) {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-anim, .hero-zoom { animation: none; opacity: 1; }
+}
+
+@media (min-width: 1024px) {
+  body { cursor: auto; }
+  a, button, [role="button"] { cursor: pointer; }
+  input, textarea { cursor: text; }
+  select { cursor: auto; }
 }
 
