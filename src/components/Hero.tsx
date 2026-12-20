@@ -131,10 +131,8 @@ export default function Hero() {
 
             <Magnetic strength={0.2} range={40}>
               <a
-                href="/D_JaisonPradeep.pdf"
-                download="D_JaisonPradeep.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/resume.pdf"
+                download="Jaison-Pradeep-Resume.pdf"
                 aria-label="Download my Resume"
                 className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-black/35"
                 style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
