@@ -1,0 +1,9 @@
+﻿node_modules
+.next
+.git
+.env*
+.agents
+AGENTS.md
+CLAUDE.md
+README.md
+tsconfig.tsbuildinfo
